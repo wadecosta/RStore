@@ -1,32 +1,52 @@
-{{ define "Header"}}
-
+{{define "Header"}}
 <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
 <link rel="stylesheet" href="/static/css/bootstrap.min.css">
 <link rel="stylesheet" href="/static/css/bootstrap-icons.css">
-
+<link rel="stylesheet" href="/static/css/navbar.css">
 <nav class="navbar navbar-expand-lg bg-dark-subtle sticky-top">
-  <div class="container-fluid">
-    <a class="navbar-brand" href="/">RStore</a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-      <div class="navbar-nav">
-      	
-	{{if .User.IsLoggedIn}}
-        	<a class="nav-link" href="/profile">Profile</a>
-		<a class="nav-link" href="/tools">Tools</a>
-	{{else}}
-		<a class="nav-link" href="/login">Login</a>
-	{{end}}
-
-      </div>
-    </div>
-  </div>
+	<div class="container-fluid">
+		<a class="navbar-brand" href="/">RStore</a>
+		<button class="navbar-toggler"
+			type="button"
+			data-bs-toggle="collapse"
+			data-bs-target="#navbarSupportedContent"
+			aria-controls="navbarSupportedContent"
+			aria-expanded="false"
+			aria-label="Toggle navigation">
+			<span class="navbar-toggler-icon"></span>
+		</button>
+		<div class="collapse navbar-collapse" id="navbarSupportedContent">
+			<ul class="navbar-nav me-auto mb-2 mb-lg-0">
+				{{if .User.IsLoggedIn}}
+				<li class="nav-item">
+					<a class="nav-link" href="/tools">Tools</a>
+				</li>
+				{{else}}
+				<li class="nav-item">
+					<a class="nav-link" href="/login">Login</a>
+				</li>
+				{{end}}
+			</ul>
+			{{if .User.IsLoggedIn}}
+			<div class="d-flex">
+				<div class="dropdown">
+					<button class="btn btn-outline-info dropdown-toggle"
+						type="button"
+						data-bs-toggle="dropdown"
+						aria-expanded="false">
+						{{.User.Username}}
+					</button>
+					<ul class="dropdown-menu dropdown-menu-end">
+						<li><a class="dropdown-item" href="/profile">Profile</a></li>
+						<li><hr class="dropdown-divider"></li>
+						<li><a class="dropdown-item" href="/logout">Logout</a></li>
+					</ul>
+				</div>
+			</div>
+			{{end}}
+		</div>
+	</div>
 </nav>
-
 <noscript>YOU NEED JAVASCRIPT!</noscript>
-
 <script src="/static/js/bootstrap.bundle.min.js"></script>
-
-{{ end }}
+{{end}}
