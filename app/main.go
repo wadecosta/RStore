@@ -198,7 +198,7 @@ func DashboardHandler(w http.ResponseWriter, r *http.Request) {
 	
 	dash.Vendors = []Vendor{}
 	func() {
-		stmt := `SELECT id, name, phone_number, email, auto_debit FROM vendors WHERE to_delete=0`
+		stmt := `SELECT vendor_id, name, phone_number, email, auto_debit FROM vendors WHERE to_delete=0`
 		rows, err := db.Query(stmt)
 		if err != nil {
 			log.Print("Error loading vendors:", err)
@@ -927,14 +927,18 @@ func AddVendorHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 
+	/* Generate public ULID */
+	vendor_ID := ulid.Make().String()
+
+
 	stmt := `
 		INSERT INTO vendors
-			(name, phone_number, email, auto_debit, to_delete)
+			(vendor_id, name, phone_number, email, auto_debit, to_delete)
 		VALUES
-			(?, ?, ?, ?, 0)
+			(?, ?, ?, ?, ?, 0)
 		`
 	
-	_, err := db.Exec(stmt, name, phone, email, auto_debit)
+	_, err := db.Exec(stmt, vendor_ID, name, phone, email, auto_debit)
 	if err != nil {
 		if mysqlErr, ok := err.(*mysql.MySQLError); ok && mysqlErr.Number == 1062 {
 			http.Error(w, "Vendor already exists", http.StatusConflict)
@@ -974,7 +978,7 @@ func EditVendorHandler(w http.ResponseWriter, r *http.Request) {
 			phone_number=?,
 			email=?,
 			auto_debit=?
-		WHERE id=?
+		WHERE vendor_id=?
 		`
 	
 	_, err := db.Exec(
@@ -1010,7 +1014,7 @@ func DeleteVendorHandler(w http.ResponseWriter, r *http.Request) {
     }
 
     _, err := db.Exec(
-        "UPDATE vendors SET to_delete=1 WHERE id=?",
+        "UPDATE vendors SET to_delete=1 WHERE vendor_id=?",
         id,
     )
 

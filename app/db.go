@@ -32,6 +32,7 @@ func InitSchema(db *sql.DB) error {
 
 	vendors_schema := `CREATE TABLE IF NOT EXISTS vendors (
 				id INT PRIMARY KEY AUTO_INCREMENT,
+				vendor_id CHAR(26) NOT NULL UNIQUE,
 				name VARCHAR(50) NOT NULL UNIQUE,
 				phone_number VARCHAR(25) NOT NULL,
 				email VARCHAR(255) NOT NULL,
@@ -73,7 +74,7 @@ func InitSchema(db *sql.DB) error {
 
 				CONSTRAINT fk_notes_users
 					FOREIGN KEY (user_id)
-					REFERENCES users(id)
+					REFERENCES users(user_id)
 					ON UPDATE CASCADE
 					ON DELETE CASCADE
 				);`
@@ -91,6 +92,33 @@ func InitSchema(db *sql.DB) error {
 							ON UPDATE CASCADE
 							ON DELETE CASCADE
 						);`
+	
+documents_schema := `CREATE TABLE IF NOT EXISTS documents (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id CHAR(26) NOT NULL,
+    vendor_id CHAR(26) NOT NULL,
+    document_id CHAR(26) NOT NULL UNIQUE,
+    original_filename VARCHAR(255) NOT NULL,
+    storage_path VARCHAR(500) NOT NULL,
+    file_size BIGINT UNSIGNED NOT NULL,
+    encryption_version SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (id),
+
+    CONSTRAINT fk_documents_users
+        FOREIGN KEY (user_id)
+        REFERENCES users(user_id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_documents_vendors
+        FOREIGN KEY (vendor_id)
+        REFERENCES vendors(vendor_id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+) ENGINE=InnoDB;`
+
 
 	
         _, err := db.Exec(users_schema)
@@ -121,6 +149,11 @@ func InitSchema(db *sql.DB) error {
 	_, err = db.Exec(items_recommendations_schema)
 	if err != nil {
 		log.Fatal("Items Recommendations table err: ", err)
+	}
+
+	_, err = db.Exec(documents_schema)
+	if err != nil {
+		log.Fatal("Documents table err: ", err)
 	}
 
         log.Println("Schemas applied")
