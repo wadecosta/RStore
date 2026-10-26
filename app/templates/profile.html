@@ -42,50 +42,53 @@
 				</div>
 				<div class="col-lg-8">
 					<div class="card bg-dark text-white h-100 shadow">
-						<div class="card-header">
-							<h5 class="mb-0">Personal Notes</h5>
+						<div class="card-header d-flex justify-content-between align-items-center">
+							<h5 class="mb-0">
+								Personal Notes
+							</h5>
+							<button
+								class="btn btn-success btn-sm"
+								data-bs-toggle="modal"
+								data-bs-target="#addNoteModal">
+								<i class="bi bi-plus-circle-fill"></i>
+							</button>
 						</div>
 						<div class="card-body">
-							<div class="mb-4">
-								<button
-									class="btn btn-success btn-sm w-100"
-									data-bs-toggle="modal"
-									data-bs-target="#addNoteModal">
-									<i class="bi bi-plus-circle-fill"></i>
-								</button>
-							</div>
 							<div class="row g-4">
-								{{if eq .Notes_Count 0}}
-									<div class="text-center">
-										<p>No Notes</p>
+								{{ if not .Notes }}
+									<div class="col-12 text-center">
+										<p class="mb-0">No Notes</p>
 									</div>
-								{{end}}
-								{{ range .Notes }}
-								<div class="col-md-4">
-									<div class="card bg-dark text-white h-100 shadow overflow-hidden">
-										<div class="card-body">
-											<p> {{ .Message }} </p>
-										</div>
-										<div class="card-footer text-end">
-											<button 
-												class="btn btn-outline-light btn-sm"
-												data-bs-toggle="modal"
-												data-bs-target="#editNoteModal"
-												data-id="{{ .ID }}"
-												data-message="{{ .Message }}">
-												Edit
-											</button>
-											<button 
-												class="btn btn-danger btn-sm"
-												data-bs-toggle="modal"
-												data-bs-target="#deleteNoteModal"
-												data-id="{{ .ID }}"
-												data-message="{{ .Message }}">
-												Delete
-											</button>
+								{{else}}
+									{{ range .Notes }}
+									<div class="col-md-4">
+										<div class="card bg-dark text-white h-100 shadow overflow-hidden">
+											<div class="card-header">
+												<p> {{.Time_Updated }} </p>
+											<div class="card-body">
+												<p> {{ .Message }} </p>
+											</div>
+											<div class="card-footer d-flex justify-content-between align-items-center">
+												<button 
+													class="btn btn-warning btn-sm"
+													data-bs-toggle="modal"
+													data-bs-target="#editNoteModal"
+													data-id="{{ .ID }}"
+													data-message="{{ .Message }}">
+													<i class="bi bi-pencil"></i>
+												</button>
+												<button 
+													class="btn btn-danger btn-sm"
+													data-bs-toggle="modal"
+													data-bs-target="#deleteNoteModal"
+													data-id="{{ .ID }}"
+													data-message="{{ .Message }}">
+													<i class="bi bi-trash"></i>
+												</button>
+											</div>
 										</div>
 									</div>
-								</div>
+									{{ end }}
 								{{ end }}
 							</div>
 						</div>

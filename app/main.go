@@ -621,7 +621,7 @@ func ProfileHandler(w http.ResponseWriter, r *http.Request) {
 
 	profile.Notes = []Note{}
 	func() {
-		stmt := `SELECT id, note FROM notes WHERE (user_id=? AND to_delete=0)`
+		stmt := `SELECT id, note, time_updated FROM notes WHERE (user_id=? AND to_delete=0)`
 		rows, err := db.Query(stmt, user_id)
 		if err != nil {
 			log.Println("Error loading notes:", err)
@@ -633,7 +633,7 @@ func ProfileHandler(w http.ResponseWriter, r *http.Request) {
 
 		for rows.Next() {
 			var n Note
-			if err := rows.Scan(&n.ID, &n.Message); err != nil {
+			if err := rows.Scan(&n.ID, &n.Message, &n.Time_Updated); err != nil {
 				log.Println("Error scanning note:", err)
 				continue
 			}
@@ -641,7 +641,6 @@ func ProfileHandler(w http.ResponseWriter, r *http.Request) {
 			profile.Notes = append(profile.Notes, n)
 			idx++
 		}
-		profile.Notes_Count = idx
 	}()
 
 	err = tpl.ExecuteTemplate(w, "profile.html", profile)

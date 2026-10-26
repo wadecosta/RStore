@@ -2,14 +2,17 @@ package main
 
 import (
 	"log"
+	"time"
 	"strings"
 	"net/http"
 )
 
 type Note struct {
-	ID	int
-	Message	string
-	Dash_ID int
+	ID		int
+	Message		string
+	Time_Created	time.Time
+	Time_Updated	time.Time
+	Dash_ID		int
 }
 
 func NoteAddHandler(w http.ResponseWriter, r *http.Request) {

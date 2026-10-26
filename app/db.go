@@ -70,6 +70,8 @@ func InitSchema(db *sql.DB) error {
 				id INT PRIMARY KEY AUTO_INCREMENT,
 				user_id CHAR(26) NOT NULL,
 				note VARCHAR(280) NOT NULL,
+				time_created TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+				time_updated TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 				to_delete BOOLEAN NOT NULL DEFAULT FALSE,
 
 				CONSTRAINT fk_notes_users
