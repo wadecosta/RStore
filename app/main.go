@@ -288,7 +288,9 @@ func DashboardHandler(w http.ResponseWriter, r *http.Request) {
 func LoginSubmitHandler(w http.ResponseWriter, r *http.Request) {
 	if err := r.ParseForm(); err != nil {
 		log.Println("error parsing login form:", err)
-		tpl.ExecuteTemplate(w, "login.html", "Invalid username or password")
+		tpl.ExecuteTemplate(w, "login.html", LoginPageData{
+			Error: "Invalid username or password",
+		})
 		return
 	}
 
@@ -317,7 +319,9 @@ func LoginSubmitHandler(w http.ResponseWriter, r *http.Request) {
 	)
 
 	if errors.Is(err, sql.ErrNoRows) {
-		tpl.ExecuteTemplate(w, "login.html", "Invalid username or password")
+		tpl.ExecuteTemplate(w, "login.html", LoginPageData{
+			Error: "Invalid username or password",
+		})
 		return
 	}
 
@@ -328,14 +332,18 @@ func LoginSubmitHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if !isActive {
-		tpl.ExecuteTemplate(w, "login.html", "Invalid username or password")
+		tpl.ExecuteTemplate(w, "login.html", LoginPageData{
+			Error: "Invalid username or password",
+		})
 		return
 	}
 
 	err = bcrypt.CompareHashAndPassword([]byte(passwordHash), []byte(password))
 
 	if err != nil {
-		tpl.ExecuteTemplate(w, "login.html", "Invalid username or password")
+		tpl.ExecuteTemplate(w, "login.html", LoginPageData{
+			Error: "Invalid username or password",
+		})
 		return
 	}
 
@@ -351,18 +359,14 @@ func LoginSubmitHandler(w http.ResponseWriter, r *http.Request) {
 	if err := session_manager.RenewToken(r.Context()); err != nil {
 		log.Println("Session token renewal failed:", err)
 
-		tpl.ExecuteTemplate(
-			w,
-			"login.html",
-			"There was a problem logging you in",
-		)
+		tpl.ExecuteTemplate(w, "login.html", LoginPageData{
+			Error: "There was a problem logging you in",
+		})
 		return
 	}
 
 	session_manager.Put(r.Context(), "user_id",id)
-
 	log.Println("Successful login for user ID:", id)
-
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
@@ -558,7 +562,7 @@ func RegisterSubmitHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	/* Get internal database ID */
-	internalUserID, err := result.LastInsertId()
+	internal_user_ID, err := result.LastInsertId()
 	if err != nil {
 		log.Println("Error getting new user ID:", err)
 		tpl.ExecuteTemplate(
@@ -580,10 +584,16 @@ func RegisterSubmitHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	var user_id string
+	err = db.QueryRow("SELECT user_id FROM users WHERE id = ?", internal_user_ID).Scan(&user_id)
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	session_manager.Put(
 		r.Context(),
 		"user_id",
-		internalUserID,
+		user_id,
 	)
 
 	http.Redirect(w, r, "/", http.StatusSeeOther)

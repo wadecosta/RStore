@@ -13,6 +13,17 @@
 							<h5 class="mb-0">Login</h5>
 						</div>
 						<div class="card-body">
+							{{ if .Error }}
+							<div class="alert alert-danger alert-dismissible fade show" role="alert">
+								{{ .Error }}
+								<button 
+									type="button"
+									class="btn-close"
+									data-bs-dismiss="alert"
+									aria-label="Close">
+								</button>
+							</div>
+							{{ end }}
 							<form action="/login" method="POST">
 								<div class="mb-3">
 									<label for="username" class="form-label">
