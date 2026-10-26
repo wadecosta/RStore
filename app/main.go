@@ -246,7 +246,6 @@ func DashboardHandler(w http.ResponseWriter, r *http.Request) {
 
 	dash.ItemRecommendations = []ItemRecommendation{}
 	func() {
-		//stmt := `SELECT id, user_id, item, link FROM items_recommendations WHERE to_delete=0`
 		stmt := `SELECT items_recommendations.id, users.username, items_recommendations.item, items_recommendations.link
 			FROM items_recommendations
 			INNER JOIN users ON items_recommendations.user_id=users.user_id
