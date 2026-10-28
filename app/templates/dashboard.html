@@ -108,16 +108,16 @@
 			<div class="row g-4">
 				<div class="col-12">
 					<div class="card bg-dark text-white h-100 shadow">
-						<div class="card-header">
+						<div class="card-header d-flex justify-content-between align-items-center">
 							<h5 class="mb-0">
 								Item Recommendations
-								<button 
-									class="btn btn-success btn-sm"
-									data-bs-toggle="modal"
-									data-bs-target="#addRecommendationModal">
-									<i class="bi bi-plus-circle"></i>
-								</button>
 							</h5>
+							<button 
+								class="btn btn-success btn-sm"
+								data-bs-toggle="modal"
+								data-bs-target="#addRecommendationModal">
+								<i class="bi bi-plus-circle-fill"></i>
+							</button>
 						</div>
 						{{ if not .ItemRecommendations }}
 						<div class="card-body text-center">

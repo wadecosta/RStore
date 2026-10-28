@@ -66,7 +66,17 @@ func main() {
 		log.Fatal("Schema init err:", err)
 	}
 
-	tpl, err = template.ParseGlob("templates/*.html")
+	funcMap := template.FuncMap {
+		"formatTime": func(t time.Time) string {
+			loc, err := time.LoadLocation("America/Los_Angeles")
+			if err != nil {
+				return t.Format("2006-01-02 15:04:05")
+			}
+			return t.In(loc).Format("01/02/2006")
+		},
+	}
+
+	tpl, err = template.New("").Funcs(funcMap).ParseGlob("templates/*.html")
 	if (err != nil) {
 		log.Fatal("Error loading templates: ", err)
 	}
