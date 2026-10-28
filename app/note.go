@@ -67,7 +67,9 @@ func NoteEditHandler(w http.ResponseWriter, r *http.Request) {
 	
 	user_id := session_manager.GetString(r.Context(), "user_id")
 	
-	stmt := `UPDATE notes SET note=? WHERE (id=? AND user_id=?)`
+	stmt := `UPDATE notes
+		 SET note=?, time_updated = NOW()
+		 WHERE (id=? AND user_id=?)`
 
 	_, err := db.Exec(stmt, message, id, user_id)
 	if err != nil {
