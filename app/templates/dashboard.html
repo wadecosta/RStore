@@ -8,99 +8,181 @@
 
 		<div class="container my-4">
 			<div class="row g-4">
-				
-				<button class="btn btn-success mb-3" data-bs-toggle="modal" data-bs-target="#addVendorModal">
-					<i class="bi bi-plus-circle"></i> Add Vendor
-				</button>
-
-				{{ range .Vendors }}
-				<div class="col-md-6 col-lg-4">
+				<div class="col-12">
 					<div class="card bg-dark text-white h-100 shadow">
-						<div class="card-header">
-							<h5 class="mb-0">{{ .Name }}</h5>
+						<div class="card-header d-flex justify-content-between align-items-center">
+							<h5 class="mb-0">Vendor</h5>
+							<button
+								class="btn btn-outline-success btn-sm"
+								data-bs-toggle="modal"
+								data-bs-target="#addVendorModal">
+								<i class="bi bi-plus-circle-fill"></i>
+							</button>
 						</div>
 						<div class="card-body">
-							<p><i class="bi bi-envelope"></i> {{ .Email }}</p>
-							<p><i class="bi bi-telephone"></i><a href="tel:+{{.Phone_Number}}">{{ .Phone_Number }}</a></p>
-							
-							{{ if .Auto_Debit }}
-								<span class="badge bg-success">
-									<i class="bi bi-check-circle"></i> Auto Debit
-								</span>
+							{{ if not .Vendors }}
+							<div class="row g-4">
+								<div class="col-12">
+									<div class="card bg-dark text-white h-100 shadow">
+										<div class="card-body text-center">
+											<p class="mb-0">No Vendors</p>
+										</div>
+									</div>
+								</div>
+							</div>
 							{{ else }}
-								<span class="badge bg-warning text-dark">
-									<i class="bi bi-x-circle"></i> Not Auto Debit
-								</span>
+							<div class="row g-4">
+								{{ range .Vendors }}
+								<div class="col-12 col-md-6 col-lg-4">
+									<div class="card bg-dark text-white h-100 shadow">
+										<div class="card-header d-flex justify-content-between align-items-center">
+											<h5 class="mb-0">
+												{{ .Name }}
+											</h5>
+											<div class="dropdown">
+												<button
+													class="btn btn-outline-info btn-sm"
+													type="button"
+													data-bs-toggle="dropdown"
+													aria-expanded="false">
+													<i class="bi bi-three-dots"></i>
+												</button>
+												<ul class="dropdown-menu dropdown-menu-end">
+													<li>
+														<a
+															class="dropdown-item"
+															href="#"
+															data-bs-toggle="modal"
+															data-bs-target="#editVendorModal"
+															data-id="{{ .ID }}"
+															data-name="{{ .Name }}"
+															data-phone="{{ .Phone_Number }}"
+															data-email="{{ .Email }}"
+															data-auto="{{ .Auto_Debit }}">
+															Edit
+														</a>
+													</li>
+													<li>
+														<a
+															class="dropdown-item"
+															href="#"
+															data-bs-toggle="modal"
+															data-bs-target="#deleteVendorModal"
+															data-id="{{ .ID }}"
+															data-name="{{ .Name }}">
+															Delete
+														</a>
+													</li>
+												</ul>
+											</div>
+										</div>
+										<div class="card-body">
+											<p><i class="bi bi-envelope"></i> {{ .Email }}</p>
+											<p><i class="bi bi-telephone"></i><a href="tel:+{{.Phone_Number}}">{{ .Phone_Number }}</a></p>
+											{{ if .Auto_Debit }}
+											<span class="badge bg-success">
+												<i class="bi bi-check-circle"></i> Auto Debit
+											</span>
+											{{ else }}
+											<span class="badge bg-warning text-dark">
+												<i class="bi bi-x-circle"></i> Not Auto Debit
+											</span>
+											{{ end }}
+										</div>
+									</div>
+								</div>
+								{{ end }}
+							</div>
 							{{ end }}
-						</div>
-						<div class="card-footer text-end">
-							<button
-								class="btn btn-outline-light btn-sm"
-								data-bs-toggle="modal"
-								data-bs-target="#editVendorModal"
-								data-id="{{.ID}}"
-								data-name="{{.Name}}"
-								data-phone="{{.Phone_Number}}"
-								data-email="{{.Email}}"
-								data-auto="{{.Auto_Debit}}">
-								Edit
-							</button>
-							<button
-								type="button"
-								class="btn btn-danger btn-sm"
-								data-bs-toggle="modal"
-								data-bs-target="#deleteVendorModal"
-								data-id="{{.ID}}"
-								data-name="{{.Name}}">
-								<i class="bi bi-trash"></i> Delete
-							</button>
 						</div>
 					</div>
 				</div>
-				{{ end }}
 			</div>
 			
 			<div class="mb-4"></div>
 
 			<div class="row g-4">
-				<button class="btn btn-success mb-3" data-bs-toggle="modal" data-bs-target="#addShipperModal">
-                                        <i class="bi bi-plus-circle"></i> Add Shipper
-                                </button>
-
-				{{ range .Shippers }}
-                                <div class="col-md-6 col-lg-4">
-                                        <div class="card bg-dark text-white h-100 shadow">
-                                                <div class="card-header">
-                                                        <h5 class="mb-0">{{ .Name }}</h5>
-                                                </div>
-                                                <div class="card-body">
-                                                        <p><i class="bi bi-envelope"></i> {{ .Email }}</p>
-                                                        <p><i class="bi bi-telephone"></i><a href="tel:+{{.Phone_Number}}">{{ .Phone_Number }}</a></p>
-                                                </div>
-                                                <div class="card-footer text-end">
-                                                        <button
-                                                                class="btn btn-outline-light btn-sm"
-                                                                data-bs-toggle="modal"
-                                                                data-bs-target="#editShipperModal"
-                                                                data-id="{{.ID}}"
-                                                                data-name="{{.Name}}"
-                                                                data-phone="{{.Phone_Number}}"
-                                                                data-email="{{.Email}}">
-                                                                Edit
-                                                        </button>
-                                                        <button
-                                                                type="button"
-                                                                class="btn btn-danger btn-sm"
-                                                                data-bs-toggle="modal"
-                                                                data-bs-target="#deleteShipperModal"
-                                                                data-id="{{.ID}}"
-                                                                data-name="{{.Name}}">
-                                                                <i class="bi bi-trash"></i> Delete
-                                                        </button>
-                                                </div>
-                                        </div>
-                                </div>
-                                {{ end }}
+				<div class="col-12">
+					<div class="card bg-dark text-white h-100 shadow">
+						<div class="card-header d-flex justify-content-between align-items-center">
+							<h5 class="mb-0">
+								Shipper
+							</h5>
+							<button
+								class="btn btn-outline-success btn-sm"
+								data-bs-toggle="modal"
+								data-bs-target="#addShipperModal">
+								<i class="bi bi-plus-circle-fill"></i>
+							</button>
+						</div>
+						<div class="card-body">
+							{{ if not .Shippers }}
+							<div class="row g-4">
+								<div class="col-12">
+									<div class="card bg-dark text-white h-100 shadow">
+										<div class="card-body text-center">
+											<p class="mb-0">No Shippers</p>
+										</div>
+									</div>
+								</div>
+							</div>
+							{{ else }}
+							<div class="row g-4">
+								{{ range .Shippers }}
+								<div class="col-12 col-md-6 col-lg-4">
+                                        				<div class="card bg-dark text-white h-100 shadow">
+                                                				<div class="card-header d-flex justify-content-between align-items-center">
+                                                        				<h5 class="mb-0">
+												{{ .Name }}
+											</h5>
+											<div class="dropdown">
+												<button
+													class="btn btn-outline-info btn-sm"
+													type="button"
+													data-bs-toggle="dropdown"
+													aria-expanded="false">
+													<i class="bi bi-three-dots"></i>
+												</button>
+												<ul class="dropdown-menu dropdown-menu-end">
+													<li>
+														<a
+											ar				class="dropdown-item"
+															href="#"
+															data-bs-toggle="modal"
+											c				data-bs-target="#editShipperModal"
+															data-id="{{ .ID }}"
+															data-name="{{ .Name }}"
+															data-phone="{{ .Phone_Number }}"
+															data-email="{{ .Email }}">
+															Edit
+														</a>
+													</li>
+													<li>
+														<a
+															class="dropdown-item"
+															href="#"
+															data-bs-toggle="modal"
+															data-bs-target="#deleteShipperModal"
+															data-id="{{ .ID }}"
+															data-name="{{ .Name }}">
+															Delete
+														</a>
+													</li>
+												</ul>
+											</div>
+                                                				</div>
+                                                				<div class="card-body">
+                                                        				<p><i class="bi bi-envelope"></i> {{ .Email }}</p>
+                                                        				<p><i class="bi bi-telephone"></i><a href="tel:+{{.Phone_Number}}">{{ .Phone_Number }}</a></p>
+										</div>
+                                        				</div>
+                                				</div>
+                                				{{ end }}
+							</div>
+							{{ end }}
+						</div>
+					</div>
+				</div>
 			</div>
 			
 			<div class="mb-4"></div>
@@ -113,7 +195,7 @@
 								Item Recommendations
 							</h5>
 							<button 
-								class="btn btn-success btn-sm"
+								class="btn btn-outline-success btn-sm"
 								data-bs-toggle="modal"
 								data-bs-target="#addRecommendationModal">
 								<i class="bi bi-plus-circle-fill"></i>
@@ -143,7 +225,7 @@
 										<td><a href="{{ .Link }}">{{ .Link }}</a></td>
 										<td>{{ .Asked_By }}</td>
 										<td>
-											<button class="btn btn-warning btn-sm"
+											<button class="btn btn-outline-warning btn-sm"
 												data-bs-toggle="modal"
 												data-bs-target="#editRecommendationModal"
 												data-id="{{.ID}}"
