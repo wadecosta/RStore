@@ -1,7 +1,7 @@
 package main
 
 type Shipper struct {
-        ID              int
+        ID              string
         Name            string
         Phone_Number    string
         Email           string

@@ -232,7 +232,7 @@ func DashboardHandler(w http.ResponseWriter, r *http.Request) {
 
 	dash.Shippers = []Shipper{}
 	func() {
-		stmt := `SELECT id, name, phone_number, email FROM shippers WHERE to_delete=0`
+		stmt := `SELECT shipper_id, name, phone_number, email FROM shippers WHERE to_delete=0`
 		rows, err := db.Query(stmt)
 		if err != nil {
 			log.Println("Error loading shippers:", err)
@@ -822,13 +822,16 @@ func AddShipperHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	/* Generate public UUID */
+	shipper_id := ulid.Make().String()
+
 	stmt := `
 		INSERT INTO shippers
-			(name, phone_number, email, to_delete)
+			(shipper_id, name, phone_number, email, to_delete)
 		VALUES
-			(?, ?, ?, 0)
+			(?, ?, ?, ?, 0)
 		`
-	_, err := db.Exec(stmt, name, phone, email)
+	_, err := db.Exec(stmt, shipper_id, name, phone, email)
 	if err != nil {
 		if mysqlErr, ok := err.(*mysql.MySQLError); ok && mysqlErr.Number == 1062 {
 			http.Error(w, "Shipper already exists", http.StatusConflict)
@@ -865,7 +868,7 @@ func EditShipperHandler(w http.ResponseWriter, r *http.Request) {
                         name=?,
                         phone_number=?,
                         email=?
-                WHERE id=?
+                WHERE shipper_id=?
                 `
 
         _, err := db.Exec(
@@ -900,7 +903,7 @@ func DeleteShipperHandler(w http.ResponseWriter, r *http.Request) {
     }
 
     _, err := db.Exec(
-        "UPDATE shippers SET to_delete=1 WHERE id=?",
+        "UPDATE shippers SET to_delete=1 WHERE shipper_id=?",
         id,
     )
 
