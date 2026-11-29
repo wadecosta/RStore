@@ -95,7 +95,19 @@ func InitSchema(db *sql.DB) error {
 							ON UPDATE CASCADE
 							ON DELETE CASCADE
 						);`
-	
+
+	items_schema := `CREATE TABLE IF NOT EXISTS items (
+				id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+				item_id CHAR(26) NOT NULL UNIQUE,
+				name VARCHAR(50) NOT NULL UNIQUE,
+				sku VARCHAR(64) NOT NULL UNIQUE,
+				product_link VARCHAR(255),
+				product_image VARCHAR(255),
+				is_seasonal TINYINT(1) NOT NULL,
+				is_sold TINYINT(1) NOT NULL,
+				to_delete TINYINT(1) NOT NULL DEFAULT 0
+			);`
+
 	documents_schema := `CREATE TABLE IF NOT EXISTS documents (
 				id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 				user_id CHAR(26) NOT NULL,
@@ -142,6 +154,11 @@ func InitSchema(db *sql.DB) error {
 	_, err = db.Exec(notes_schema)
 	if err != nil {
 		log.Fatal("Notes table err: ", err)
+	}
+
+	_, err = db.Exec(items_schema)
+	if err != nil {
+		log.Fatal("Items table err: ", err)
 	}
 
 	_, err = db.Exec(items_recommendations_schema)

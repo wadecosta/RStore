@@ -251,17 +251,302 @@
 					<div class="card bg-dark text-white h-100 shadow">
 						<div class="card-header d-flex justify-content-between align-items-center">
 							<h5 class="mb-0">
-								Expiring Items
+								Items
 							</h5>
+							<button
+								class="btn btn-outline-success btn-sm"
+								data-bs-toggle="modal"
+								data-bs-target="#itemAddModal">
+								<i class="bi bi-plus-circle-fill"></i>
+							</button>
 						</div>
+						{{ if not .Items }}
+						<div class="card-body text-center">
+							No Items
+						</div>
+						{{ else }}
 						<div class="card-body">
-							TODO : Work In Progress
+							<div class="table-responsive">
+								<table class="table table-dark table-sm">
+									<thead>
+										<tr>
+											<th scope="col">#</th>
+											<th scope="col">Name</th>
+											<th scope="col">SKU</th>
+											<th scope="col">Link</th>
+											<th scope="col">Image</th>
+											<th scope="col">Is Seasonal</th>
+											<th scope="col">Is Sold</th>
+											<th scope="col">Edit</th>
+										</tr>
+									</thead>
+									<tbody>
+										{{ range .Items }}
+										<tr>
+											<th scope="row">
+												{{ .Dash_ID }}
+											</th>
+											<td>
+												{{ .Name }}
+											</td>
+											<td>
+												{{ .SKU }}
+											</td>
+											<td>
+												<a href="{{ .Link }}">
+													{{ .Link }}
+												</a>
+											</td>
+											{{ if and .Image.Valid .Image.String}}
+											<td>
+												<img 
+												src="{{ .Image.String }}"
+												class="img-thumbnail"
+												alt="{{ .Name }}"
+												onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+											</td>
+											{{ else }}
+											<td>
+												<div class="no-image">
+													No Image Available
+												</div>
+											</td>
+											{{ end }}
+											<td>
+												{{ if .Is_Seasonal }}
+												<div>
+													<i class="bi bi-check-circle text-success"></i>
+												</div>
+												{{ else }}
+												<div>
+													<i class="bi bi-x-circle text-danger"></i>
+												</div>
+												{{ end }}
+											</td>
+											<td>
+												{{ if .Is_Sold }}
+												<div>
+													<i class="bi bi-check-circle text-success"></i>
+												</div>
+												{{ else }}
+												<div>
+													<i class="bi bi-x-circle text-danger"></i>
+												</div>
+												{{ end }}
+											</td>
+											<td>
+												<button class="btn btn-outline-warning btn-sm"
+													data-bs-toggle="modal"
+													data-bs-target="#itemEditModal"
+													data-id="{{ .ID }}"
+													data-name="{{ .Name }}"
+													data-sku="{{ .SKU }}"
+													data-link="{{ .Link }}"
+													data-image="{{ if .Image.Valid }}{{ .Image.String }}{{ end }}"
+													data-seasonal="{{ .Is_Seasonal }}"
+													data-sold="{{ .Is_Sold }}">
+													<i class="bi bi-pencil"></i>
+												</button>
+											</td>
+										</tr>
+										{{ end }}
+									</tbody>
+								</table>
+							</div>
 						</div>
+						{{ end }}
 					</div>
 				</div>
 			</div>
 		</div>
 
+		<div class="modal fade" id="itemAddModal" tabindex="-1" aria-labelledby="itemAddModalLabel" aria-hidden="true">
+			<div class="modal-dialog">
+				<div class="modal-content bg-dark text-white">
+					<div class="modal-header">
+						<h5 class="modal-title" id="itemAddModalLabel">Add Item</h5>
+						<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+					</div>
+					<form action="/item-add" method="POST" enctype="multipart/form-data">
+						<div class="modal-body">
+							<div class="mb-3">
+								<label for="name" class="form-label">Product Name</label>
+								<input
+									type="text"
+									class="form-control"
+									id="name"
+									name="name"
+									placeholder="Name of Item"
+									required>
+							</div>
+							<div class="mb-3">
+								<label for="sku" class="form-label">SKU</label>
+								<input
+									type="text"
+									class="form-control"
+									id="sku"
+									name="sku"
+									placeholder="1234567890123"
+									required>
+							</div>
+							<div class="mb-3">
+							     	<label for="link" class="form-label">Product Link(Optional)</label>
+								<input
+									type="url"
+									class="form-control"
+									id="link"
+									name="link"
+									placeholder="Link to Item">
+							</div>
+							<div class="mb-3">
+								<label for="image" class="form-label">Product Image(Optional)</label>
+								<input
+									type="file"
+									class="form-control"
+									id="image"
+									name="image"
+									accept="image/*">
+							</div>
+							<div class="form-check">
+								<input
+									class="form-check-input"
+									type="checkbox"
+									id="seasonal"
+									name="seasonal">
+
+								<label class="form-check-label" for="seasonal">
+									Seasonal Enabled
+								</label>
+							</div>
+							<div class="form-check">
+								<input
+									class="form-check-input"
+									type="checkbox"
+									id="sold"
+									name="sold">
+
+								<label class="form-check-label" for="sold">
+									Item For Resell Enabled
+								</label>
+							</div>
+						</div>
+						<div class="modal-footer">
+							<button
+								type="button"
+								class="btn btn-secondary"
+								data-bs-dismiss="modal">
+								Cancel
+							</button>
+							<button
+								type="submit"
+								class="btn btn-success">
+								Submit Item
+							</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<div class="modal fade" id="itemEditModal" tabindex="-1">
+			<div class="modal-dialog">
+				<div class="modal-content bg-dark text-white">
+					<div class="modal-header">
+						<h5 class="modal-title">Edit Item</h5>
+						<button type="button"
+							class="btn-close btn-close-white"
+							data-bs-dismiss="modal">
+						</button>
+					</div>
+					<form action="/item-edit" method="POST" enctype="multipart/form-data">
+						<input type="hidden" id="item-edit-id" name="id">
+						<div class="modal-body">
+							<div class="mb-3">
+								<label for="item-edit-name" class="form-label">
+									Item Name
+								</label>
+								<input type="text"
+								       class="form-control"
+								       id="item-edit-name"
+								       name="name"
+								       required>
+							</div>
+							<div class="mb-3">
+								<label for="item-edit-sku" class="form-label">
+									Item SKU
+								</label>
+								<input type="text"
+								       class="form-control"
+								       id="item-edit-sku"
+								       name="sku"
+								       required>
+							</div>
+							<div class="mb-3">
+								<label for="item-edit-link" class="form-label">
+									Item Link (Optional)
+								</label>
+								<input type="url"
+								       class="form-control"
+								       id="item-edit-link"
+								       name="link">
+							</div>
+							<!-- Current Image -->
+							<div class="mb-3">
+								<label class="form-label">
+									Current Image
+								</label>
+								<div id="current-item-image">
+									<p class="text-secondary mb-0">
+										No Image Available
+									</p>
+								</div>
+							</div>
+							<!-- Image Upload -->
+							<div class="mb-3">
+								<label for="item-edit-image" class="form-label">
+									Item Image (Optional)
+								</label>
+								<input type="file"
+								       class="form-control"
+								       id="item-edit-image-input"
+								       name="image"
+								       accept="image/*">
+							</div>
+							<div class="form-check">
+								<label for="item-edit-seasonal" class="form-check-label">
+									Seasonal Enabled
+								</label>
+								<input
+									class="form-check-input"
+									type="checkbox"
+									id="item-edit-seasonal"
+									name="seasonal">
+							</div>
+							<div class="form-check">
+								<label for="item-edit-sold" class="form-check-label">
+									Item For Resell Enabled
+								</label>
+								<input
+									class="form-check-input"
+									type="checkbox"
+									id="item-edit-sold"
+									name="sold">
+							</div>
+						</div>
+						<div class="modal-footer">
+							<button class="btn btn-secondary"
+								type="button"
+								data-bs-dismiss="modal">
+								Cancel
+							</button>
+							<button class="btn btn-success"
+								type="submit">
+								Save Changes
+							</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
 		<div class="modal fade" id="addRecommendationModal" tabindex="-1" aria-labelledby="addRecommendationModalLabel" aria-hidden="true">
 			<div class="modal-dialog">
 				<div class="modal-content bg-dark text-white">
@@ -709,6 +994,7 @@
 			</div>
 		</div>
 
+		<script type="text/javascript" src="/static/js/item.js"></script>
 		<script type="text/javascript" src="/static/js/recommendation.js"></script>
 		<script type="text/javascript" src="/static/js/shipper.js"></script>
 		<script type="text/javascript" src="/static/js/vendor.js"></script>

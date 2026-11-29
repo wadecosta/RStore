@@ -93,6 +93,7 @@ func main() {
 	
 	// Using Go standard library ServeMux
 	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
+	mux.Handle("GET /uploads/", http.StripPrefix("/uploads/", http.FileServer(http.Dir("uploads"))))
 
 	mux.HandleFunc("GET /", HomeHandler)
 	
@@ -118,6 +119,10 @@ func main() {
 
 	/* User */
 	mux.HandleFunc("POST /account-edit", UserEditHandler)
+
+	/* Item */
+	mux.HandleFunc("POST /item-add", ItemAddHandler)
+	mux.HandleFunc("POST /item-edit", ItemEditHandler)
 
 	/* Item Recommendations */
 	mux.HandleFunc("POST /recommendation-add", RecommendationAddHandler)
@@ -250,6 +255,29 @@ func DashboardHandler(w http.ResponseWriter, r *http.Request) {
 			}
 			s.Dash_ID = idx
 			dash.Shippers = append(dash.Shippers, s)
+			idx++
+		}
+	}()
+
+	dash.Items = []Item{}
+	func() {
+		stmt := `SELECT item_id, name, sku, product_link, product_image, is_seasonal, is_sold FROM items WHERE to_delete=0`
+		rows, err := db.Query(stmt)
+		if err != nil {
+			log.Println("Error loading items:", err)
+			return
+		}
+
+		idx := 1
+
+		for rows.Next() {
+			var temp Item
+			if err := rows.Scan(&temp.ID, &temp.Name, &temp.SKU, &temp.Link, &temp.Image, &temp.Is_Seasonal, &temp.Is_Sold); err != nil {
+				log.Println("Error scanning item:", err)
+				continue
+			}
+			temp.Dash_ID = idx
+			dash.Items = append(dash.Items, temp)
 			idx++
 		}
 	}()

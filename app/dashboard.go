@@ -5,5 +5,6 @@ type Dash struct {
 	User				User
 	Vendors				[]Vendor
 	Shippers			[]Shipper
+	Items				[]Item
 	ItemRecommendations 		[]ItemRecommendation
 }

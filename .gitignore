@@ -1,2 +1,3 @@
-# Ignore DATA folder
+# Folders and files to ignore
 data/
+uploads/
