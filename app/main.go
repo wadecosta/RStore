@@ -120,6 +120,9 @@ func main() {
 	/* User */
 	mux.HandleFunc("POST /account-edit", UserEditHandler)
 
+	/* CSV */
+	mux.HandleFunc("POST /csv-export", CSVExportHandler)
+
 	/* Item */
 	mux.HandleFunc("POST /item-add", ItemAddHandler)
 	mux.HandleFunc("POST /item-edit", ItemEditHandler)
