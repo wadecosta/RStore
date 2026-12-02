@@ -122,6 +122,7 @@ func main() {
 
 	/* CSV */
 	mux.HandleFunc("POST /csv-export", CSVExportHandler)
+	mux.HandleFunc("POST /csv-import", CSVImportHandler)
 
 	/* Item */
 	mux.HandleFunc("POST /item-add", ItemAddHandler)

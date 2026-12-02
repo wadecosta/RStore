@@ -274,9 +274,14 @@
 											</button>
 										</li>
 										<li>
-											<a
-											class="dropdown-item"
-											href="#">Import CSV</a>
+											<button
+												type="button"
+												class="dropdown-item"
+												data-bs-toggle="modal"
+												data-bs-target="#CSVImportModal"
+												data-table-name="items">
+												Import CSV
+											</button>
 										</li>
 									</ul>
 								</div>
@@ -395,16 +400,19 @@
 						<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
 					</div>
 					<form action="/csv-export" method="POST">
-						<input type="hidden" id="table_name" name="table_name">
+						<input type="hidden" id="export_table_name" name="table_name">
 						<div class="modal-body">
 							<div class="mb-3">
-								<label for="file_name" class="form-label">File Name (Optional)</label>
+								<label for="file_name" class="form-label">Filename</label>
 								<input
 									type="text"
 									class="form-control"
 									id="file_name"
 									name="file_name"
-									placeholder="e.g. Campstore 2026">
+									placeholder="e.g. Campstore Items 2026">
+							</div>
+							<div class="form-text text-white-50">
+								Leave this field blank to have the filename automatically generated from the table name and the current date and time.
 							</div>
 						</div>
 						<div class="modal-footer">
@@ -417,9 +425,50 @@
                                                         <button
                                                                 type="submit"
                                                                 class="btn btn-success">
-                                                                Submit
+                                                                Download
                                                         </button>
                                                 </div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<div class="modal fade" id="CSVImportModal" tabindex="-1" aria-labelledby="CSVImportModalLabel" aria-hidden="true">
+			<div class="modal-dialog">
+				<div class="modal-content bg-dark text-white">
+					<div class="modal-header">
+						<h5 class="modal-title" id="CSVImportModalLabel">Import CSV File</h5>
+						<button type="button" class="btn-close btn-close-white" data-bs-dimiss="modal" aria-label="Close"></button>
+					</div>
+					<form action="/csv-import" method="POST" enctype="multipart/form-data">
+						<input type="hidden" id="import_table_name" name="table_name">
+						<div class="modal-body">
+							<div class="mb-3">
+								<label for="csv_file" class="form-label">Select CSV File</label>
+								<input
+									type="file"
+									class="form-control"
+									id="csv_file"
+									name="csv_file"
+									accept=".csv,text/csv"
+									required>
+								<div class="form-text text-white-50">
+									Select a CSV file to import.
+								</div>
+							</div>
+						</div>
+						<div class="modal-footer">
+							<button
+								type="button"
+								class="btn btn-secondary"
+								data-bs-dismiss="modal">
+								Cancel
+							</button>
+							<button
+								type="submit"
+								class="btn btn-success">
+								Import
+							</button>
+						</div>
 					</form>
 				</div>
 			</div>
@@ -1057,7 +1106,8 @@
 				</div>
 			</div>
 		</div>
-		<script type="text/javascript" src="/static/js/CSVExport.js"></script>
+		<script type="text/javascript" src="/static/js/csv_import.js"></script>
+		<script type="text/javascript" src="/static/js/csv_export.js"></script>
 		<script type="text/javascript" src="/static/js/item.js"></script>
 		<script type="text/javascript" src="/static/js/recommendation.js"></script>
 		<script type="text/javascript" src="/static/js/shipper.js"></script>

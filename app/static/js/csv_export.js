@@ -2,5 +2,7 @@ const CSVExportModal = document.getElementById("CSVExportModal");
 
 CSVExportModal.addEventListener("show.bs.modal", function (event) {
 	const button = event.relatedTarget;
-	document.getElementById("table_name").value = button.dataset.tableName;
+	const table_name = button.getAttribute("data-table-name");
+
+	document.getElementById("export_table_name").value = table_name;
 });
