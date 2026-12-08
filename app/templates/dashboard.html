@@ -306,10 +306,7 @@
 											<th scope="col">#</th>
 											<th scope="col">Name</th>
 											<th scope="col">SKU</th>
-											<th scope="col">Link</th>
-											<th scope="col">Image</th>
-											<th scope="col">Is Seasonal</th>
-											<th scope="col">Is Sold</th>
+											<th scope="col">View</th>
 											<th scope="col">Edit</th>
 										</tr>
 									</thead>
@@ -326,46 +323,19 @@
 												{{ .SKU }}
 											</td>
 											<td>
-												<a href="{{ .Link }}">
-													{{ .Link }}
-												</a>
-											</td>
-											{{ if and .Image.Valid .Image.String}}
-											<td>
-												<img 
-												src="{{ .Image.String }}"
-												class="img-thumbnail"
-												alt="{{ .Name }}"
-												onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-											</td>
-											{{ else }}
-											<td>
-												<div class="no-image">
-													No Image Available
-												</div>
-											</td>
-											{{ end }}
-											<td>
-												{{ if .Is_Seasonal }}
-												<div>
-													<i class="bi bi-check-circle text-success"></i>
-												</div>
-												{{ else }}
-												<div>
-													<i class="bi bi-x-circle text-danger"></i>
-												</div>
-												{{ end }}
-											</td>
-											<td>
-												{{ if .Is_Sold }}
-												<div>
-													<i class="bi bi-check-circle text-success"></i>
-												</div>
-												{{ else }}
-												<div>
-													<i class="bi bi-x-circle text-danger"></i>
-												</div>
-												{{ end }}
+												<button type="button"
+													class="btn btn-outline-info btn-sm"
+													data-bs-toggle="modal"
+													data-bs-target="#itemViewModal"
+													data-id="{{ .ID }}"
+													data-name="{{ .Name }}"
+													data-sku="{{ .SKU }}"
+													data-link="{{ .Link }}"
+													data-image="{{ if .Image.Valid }}{{ .Image.String }}{{ end }}"
+													data-seasonal="{{ .Is_Seasonal }}"
+													data-sold="{{ .Is_Sold }}">
+													<i class="bi bi-info-circle"></i>
+												</button>
 											</td>
 											<td>
 												<button class="btn btn-outline-warning btn-sm"
@@ -657,6 +627,80 @@
 							</button>
 						</div>
 					</form>
+				</div>
+			</div>
+		</div>
+		<div class="modal fade" id="itemViewModal" tabindex="-1">
+			<div class="modal-dialog">
+				<div class="modal-content bg-dark text-white">
+					<div class="modal-header">
+						<h5 class="modal-title">View Item</h5>
+						<button
+							type="button"
+							class="btn-close btn-close-white"
+							data-bs-dismiss="modal">
+						</button>
+					</div>
+					<div class="modal-body">
+						<!-- Item Image -->
+						<div class="text-center mb-4">
+							<div id="view-item-image">
+								<p class="text-secondary mb-0">
+									No Image Available
+								</p>
+							</div>
+						</div>
+						<!-- Item Name -->
+						<div class="mb-3">
+							<label class="form-label text-secondary">
+								Name
+							</label>
+							<p class="form-control bg-secondary text-white" id="view-item-name"></p>
+						</div>
+						<!-- Item SKU -->
+						<div class="mb-3">
+							<label class="form-label text-secondary">
+								SKU
+							</label>
+							<p class="form-control bg-secondary text-white" id="view-item-sku"></p>
+						</div>
+						<!-- Item Link -->
+						<div class="mb-3">
+							<label class="form-label text-secondary">
+								Link
+							</label>
+							<p class="form-control bg-secondary text-white" id="view-item-link"></p>
+						</div>
+						<!-- Seasonal -->
+						<div class="form-check mb-2">
+							<input class="form-check-input"
+							       type="checkbox"
+							       id="view-item-seasonal"
+							       disabled>
+							<label class="form-check-label"
+							       for="view-item-seasonal">
+								Seasonal Enabled
+							</label>
+						</div>
+						<!-- Resale -->
+						<div class="form-check">
+							<input class="form-check-input"
+							       type="checkbox"
+							       id="view-item-sold"
+							       disabled>
+							<label class="form-check-label"
+							       for="view-item-sold">
+								For Resell Enabled
+							</label>
+						</div>
+					</div>
+					<div class="modal-footer">
+						<button class="btn btn-secondary"
+							type="button"
+							data-bs-dismiss="modal">
+							Close
+						</button>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -1108,7 +1152,8 @@
 		</div>
 		<script type="text/javascript" src="/static/js/csv_import.js"></script>
 		<script type="text/javascript" src="/static/js/csv_export.js"></script>
-		<script type="text/javascript" src="/static/js/item.js"></script>
+		<script type="text/javascript" src="/static/js/item_edit.js"></script>
+		<script type="text/javascript" src="/static/js/item_view.js"></script>
 		<script type="text/javascript" src="/static/js/recommendation.js"></script>
 		<script type="text/javascript" src="/static/js/shipper.js"></script>
 		<script type="text/javascript" src="/static/js/vendor.js"></script>

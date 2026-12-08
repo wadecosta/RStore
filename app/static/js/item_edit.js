@@ -1,5 +1,4 @@
 document.addEventListener("DOMContentLoaded", () => {
-	/* Edit */
 	const editModal = document.getElementById("itemEditModal");
 
 	if (!editModal) return;
