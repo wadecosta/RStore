@@ -450,7 +450,7 @@
 						<h5 class="modal-title" id="itemAddModalLabel">Add Item</h5>
 						<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
 					</div>
-					<form action="/item-add" method="POST" enctype="multipart/form-data">
+					<form action="/item-add" method="POST" enctype="multipart/form-data" autocomplete="off">
 						<div class="modal-body">
 							<div class="mb-3">
 								<label for="name" class="form-label">Product Name</label>
@@ -460,6 +460,7 @@
 									id="name"
 									name="name"
 									placeholder="Name of Item"
+									autocomplete="off"
 									required>
 							</div>
 							<div class="mb-3">
@@ -470,6 +471,7 @@
 									id="sku"
 									name="sku"
 									placeholder="1234567890123"
+									autocomplete="off"
 									required>
 							</div>
 							<div class="mb-3">
@@ -479,7 +481,8 @@
 									class="form-control"
 									id="link"
 									name="link"
-									placeholder="Link to Item">
+									placeholder="Link to Item"
+									autocomplete="off">
 							</div>
 							<div class="mb-3">
 								<label for="image" class="form-label">Product Image(Optional)</label>
@@ -540,7 +543,7 @@
 							data-bs-dismiss="modal">
 						</button>
 					</div>
-					<form action="/item-edit" method="POST" enctype="multipart/form-data">
+					<form action="/item-edit" method="POST" enctype="multipart/form-data" autocomplete="off">
 						<input type="hidden" id="item-edit-id" name="id">
 						<div class="modal-body">
 							<div class="mb-3">
@@ -551,6 +554,7 @@
 								       class="form-control"
 								       id="item-edit-name"
 								       name="name"
+								       autocomplete="off"
 								       required>
 							</div>
 							<div class="mb-3">
@@ -574,10 +578,10 @@
 							</div>
 							<!-- Current Image -->
 							<div class="mb-3">
-								<label class="form-label">
+								<span id="current-item-image-label" class="form-label d-block">
 									Current Image
-								</label>
-								<div id="current-item-image">
+								</span>
+								<div id="current-item-image" aria-label="current-item-image-label">
 									<p class="text-secondary mb-0">
 										No Image Available
 									</p>
@@ -585,7 +589,7 @@
 							</div>
 							<!-- Image Upload -->
 							<div class="mb-3">
-								<label for="item-edit-image" class="form-label">
+								<label class="form-label" for="item-edit-image-input">
 									Item Image (Optional)
 								</label>
 								<input type="file"
@@ -595,7 +599,7 @@
 								       accept="image/*">
 							</div>
 							<div class="form-check">
-								<label for="item-edit-seasonal" class="form-check-label">
+								<label class="form-check-label" for="item-edit-seasonal">
 									Seasonal Enabled
 								</label>
 								<input
@@ -605,7 +609,7 @@
 									name="seasonal">
 							</div>
 							<div class="form-check">
-								<label for="item-edit-sold" class="form-check-label">
+								<label class="form-check-label" for="item-edit-sold">
 									Item For Resell Enabled
 								</label>
 								<input
@@ -652,24 +656,33 @@
 						</div>
 						<!-- Item Name -->
 						<div class="mb-3">
-							<label class="form-label text-secondary">
+							<span id="view-item-name-label" class="form-label d-block text-secondary">
 								Name
-							</label>
-							<p class="form-control bg-secondary text-white" id="view-item-name"></p>
+							</span>
+							<p class="form-control bg-secondary text-white"
+								id="view-item-name"
+								aria-labelledby="view-item-name-label">
+							</p>
 						</div>
 						<!-- Item SKU -->
 						<div class="mb-3">
-							<label class="form-label text-secondary">
+							<span id="view-item-sku-label" class="form-label d-block text-secondary">
 								SKU
-							</label>
-							<p class="form-control bg-secondary text-white" id="view-item-sku"></p>
+							</span>
+							<p class="form-control bg-secondary text-white"
+								id="view-item-sku"
+								aria-labelledby="view-item-sku-label">
+							</p>
 						</div>
 						<!-- Item Link -->
 						<div class="mb-3">
-							<label class="form-label text-secondary">
+							<span id="view-item-link-label" class="form-label d-block text-secondary">
 								Link
-							</label>
-							<p class="form-control bg-secondary text-white" id="view-item-link"></p>
+							</span>
+							<p class="form-control bg-secondary text-white"
+								id="view-item-link"
+								aria-labelledby="view-item-link-label">
+							</p>
 						</div>
 						<!-- Seasonal -->
 						<div class="form-check mb-2">
@@ -769,6 +782,7 @@
 								       class="form-control"
 								       id="recommendation-edit-name"
 								       name="name"
+								       autocomplete="off"
 								       required>
 							</div>
 							<div class="mb-3">
@@ -803,7 +817,7 @@
                                                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                                         </div>
 
-                                        <form action="/shipper-add" method="POST">
+                                        <form action="/shipper-add" method="POST" autocomplete="off">
                                                 <div class="modal-body">
 
                                                         <div class="mb-3">
@@ -814,6 +828,7 @@
                                                                         id="name"
                                                                         name="name"
                                                                         placeholder="Shipper Name"
+									autocomplete="off"
                                                                         required>
                                                         </div>
 
@@ -825,6 +840,7 @@
                                                                         id="phone"
                                                                         name="phone_number"
                                                                         placeholder="1 (123)-456-7890"
+									autocomplete="off"
                                                                         required>
                                                         </div>
 
@@ -836,6 +852,7 @@
                                                                         id="email"
                                                                         name="email"
                                                                         placeholder="shipper@example.com"
+									autocomplete="off"
                                                                         required>
                                                         </div>
                                                 </div>
@@ -870,31 +887,34 @@
                                                         data-bs-dismiss="modal">
                                                 </button>
                                         </div>
-                                        <form action="/shipper-edit" method="POST">
+                                        <form action="/shipper-edit" method="POST" autocomplete="off">
                                                 <input type="hidden" id="edit-id" name="id">
                                                 <div class="modal-body">
                                                         <div class="mb-3">
-                                                                <label class="form-label">Shipper Name</label>
+                                                                <label for="edit-name" class="form-label">Shipper Name</label>
                                                                 <input type="text"
                                                                         class="form-control"
                                                                         id="edit-name"
                                                                         name="name"
+									autocomplete="off"
                                                                         required>
                                                         </div>
                                                         <div class="mb-3">
-                                                                <label class="form-label">Phone Number</label>
+                                                                <label for="edit-phone" class="form-label">Phone Number</label>
                                                                 <input type="text"
                                                                         class="form-control"
                                                                         id="edit-phone"
                                                                         name="phone_number"
+									autocomplete="off"
                                                                         required>
                                                         </div>
                                                         <div class="mb-3">
-                                                                <label class="form-label">Email</label>
+                                                                <label for="edit-email" class="form-label">Email</label>
                                                                 <input type="email"
                                                                         class="form-control"
                                                                         id="edit-email"
                                                                         name="email"
+									autocomplete="off"
                                                                         required>
                                                         </div>
                                                 </div>
@@ -982,6 +1002,7 @@
 									id="name"
 									name="name"
 									placeholder="Vendor Name"
+									autocomplete="off"
 									required>
 							</div>
 
@@ -993,6 +1014,7 @@
 									id="phone"
 									name="phone_number"
 									placeholder="1 (123)-456-7890"
+									autocomplete="off"
 									required>
 							</div>
 
@@ -1004,6 +1026,7 @@
 									id="email"
 									name="email"
 									placeholder="vendor@example.com"
+									autocomplete="off"
 									required>
 							</div>
 
@@ -1050,31 +1073,34 @@
 							data-bs-dismiss="modal">
 						</button>
 					</div>
-					<form action="/vendor-edit" method="POST">
+					<form action="/vendor-edit" method="POST" autocomplete="off">
 						<input type="hidden" id="edit-vendor-id" name="id">
 						<div class="modal-body">
 							<div class="mb-3">
-								<label class="form-label">Vendor Name</label>
+								<label for="edit-vendor-name" class="form-label">Vendor Name</label>
 								<input type="text"
 									class="form-control"
 									id="edit-vendor-name"
 									name="name"
+									autocomplete="off"
 									required>
 							</div>
 							<div class="mb-3">
-								<label class="form-label">Phone Number</label>
+								<label for="edit-vendor-phone" class="form-label">Phone Number</label>
 								<input type="text"
 									class="form-control"
 									id="edit-vendor-phone"
 									name="phone_number"
+									autocomplete="off"
 									required>
 							</div>
 							<div class="mb-3">
-								<label class="form-label">Email</label>
+								<label for="edit-vendor-email" class="form-label">Email</label>
 								<input type="email"
 									class="form-control"
 									id="edit-vendor-email"
 									name="email"
+									autocomplete="off"
 									required>
 							</div>
 							<div class="form-check">
@@ -1082,7 +1108,7 @@
 									type="checkbox"
 									id="edit-vendor-auto"
 									name="auto_debit">
-								<label class="form-check-label">
+								<label for="edit-vendor-auto" class="form-check-label">
 									Auto Debit Enabled
 								</label>
 							</div>

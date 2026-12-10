@@ -14,6 +14,8 @@ import (
     "errors"
     _ "embed"
 
+    // TODO add "rstore/handlers"
+
     "golang.org/x/crypto/bcrypt"
     "github.com/alexedwards/scs/v2"
     "github.com/go-sql-driver/mysql"
@@ -160,7 +162,6 @@ func main() {
 }
 
 func HomeHandler(w http.ResponseWriter, r *http.Request) {
-
 	/* If the path isn't exactly "/", return a 404 instead of the home page */
 	if (r.URL.Path != "/") {
 		http.NotFound(w,r)
@@ -172,15 +173,7 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	is_logged_in := session_manager.Exists(r.Context(), "user_id")
-	username := session_manager.GetString(r.Context(), "username")
-
-	data := map[string]any {
-		"is_logged_in" : is_logged_in,
-		"username" : username,
-	}
-
-	tpl.ExecuteTemplate(w, "home.html", data)
+	http.Redirect(w, r, "/login", http.StatusSeeOther)
 }
 
 func LoginHandler(w http.ResponseWriter, r *http.Request) {

@@ -172,21 +172,23 @@
 					<form action="/account-edit" method="POST">
 						<div class="modal-body">
 							<div class="mb-3">
-								<label class="form-label">Username</label>
+								<label class="form-label" for="user-edit-username">Username</label>
 								<input
 									type="text"
 									class="form-control"
 									id="user-edit-username"
 									name="username"
+									autocomplete="username"
 									required>
 							</div>
 							<div class="mb-3">
-								<label class="form-label">Email</label>
+								<label class="form-label" for="user-edit-email">Email</label>
 								<input
 									type="email"
 									class="form-control"
 									id="user-edit-email"
 									name="email"
+									autocomplete="email"
 									required>
 							</div>
 							<div class="mb-3">
