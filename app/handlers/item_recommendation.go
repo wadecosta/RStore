@@ -1,4 +1,4 @@
-package main
+package handlers
 
 import (
 	"log"
@@ -6,21 +6,13 @@ import (
 	"net/http"
 )
 
-type ItemRecommendation struct {
-	ID 		int
-	Asked_By	string
-	Item		string
-	Link		string
-	Dash_ID		int
-}
-
-func RecommendationAddHandler(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) RecommendationAddHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-	user_id := session_manager.GetString(r.Context(), "user_id")
+	user_id := h.Session_Manager.GetString(r.Context(), "user_id")
 
 	item_name := strings.TrimSpace(r.FormValue("item_name"))
 	item_link := strings.TrimSpace(r.FormValue("item_link"))
@@ -37,7 +29,7 @@ func RecommendationAddHandler(w http.ResponseWriter, r *http.Request) {
 			(?, ?, ?, 0)
 		`
 
-	_, err := db.Exec(stmt, user_id, item_name, item_link)
+	_, err := h.DB.Exec(stmt, user_id, item_name, item_link)
 	if err != nil {
 		log.Println(err)
 		http.Error(w, "Unable to add recommendation. Please try later.", http.StatusInternalServerError)
@@ -47,13 +39,13 @@ func RecommendationAddHandler(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/dashboard", http.StatusSeeOther)
 }
 
-func RecommendationEditHandler(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) RecommendationEditHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-	user_id := session_manager.GetString(r.Context(), "user_id")
+	user_id := h.Session_Manager.GetString(r.Context(), "user_id")
 
 	/* Get and normalize form values */
 	id := strings.TrimSpace(r.FormValue("id"))
@@ -74,7 +66,7 @@ func RecommendationEditHandler(w http.ResponseWriter, r *http.Request) {
 		WHERE id=?
 		`
 	
-	_, err := db.Exec(
+	_, err := h.DB.Exec(
 		stmt,
 		user_id,
 		item_name,

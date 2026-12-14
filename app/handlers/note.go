@@ -1,27 +1,18 @@
-package main
+package handlers
 
 import (
 	"log"
-	"time"
 	"strings"
 	"net/http"
 )
 
-type Note struct {
-	ID		int
-	Message		string
-	Time_Created	time.Time
-	Time_Updated	time.Time
-	Dash_ID		int
-}
-
-func NoteAddHandler(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) NoteAddHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-	user_id := session_manager.GetString(r.Context(), "user_id")
+	user_id := h.Session_Manager.GetString(r.Context(), "user_id")
 
 	/* read form value */
 	note_text := strings.TrimSpace(r.FormValue("noteText"))
@@ -37,7 +28,7 @@ func NoteAddHandler(w http.ResponseWriter, r *http.Request) {
 			(?, ?, 0)
 		`
 	
-	_, err := db.Exec(stmt, user_id, note_text)
+	_, err := h.DB.Exec(stmt, user_id, note_text)
 	if err != nil {
 		log.Println(err)
 		http.Error(w, "Database error", http.StatusInternalServerError)
@@ -46,7 +37,7 @@ func NoteAddHandler(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/profile", http.StatusSeeOther)
 }
 
-func NoteEditHandler(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) NoteEditHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
 		return
@@ -65,13 +56,13 @@ func NoteEditHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	
-	user_id := session_manager.GetString(r.Context(), "user_id")
+	user_id := h.Session_Manager.GetString(r.Context(), "user_id")
 	
 	stmt := `UPDATE notes
 		 SET note=?, time_updated = NOW()
 		 WHERE (id=? AND user_id=?)`
 
-	_, err := db.Exec(stmt, message, id, user_id)
+	_, err := h.DB.Exec(stmt, message, id, user_id)
 	if err != nil {
 		log.Println(err)
 		http.Error(w, "Unable to update note", http.StatusInternalServerError)
@@ -80,7 +71,7 @@ func NoteEditHandler(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/profile", http.StatusSeeOther)
 }
 
-func NoteDeleteHandler(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) NoteDeleteHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
 		return
@@ -93,11 +84,11 @@ func NoteDeleteHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	user_id := session_manager.GetString(r.Context(), "user_id")
+	user_id := h.Session_Manager.GetString(r.Context(), "user_id")
 
 	stmt := `UPDATE notes SET to_delete=1 WHERE (id=? AND user_id=?)`
 
-	_, err := db.Exec(stmt, id, user_id)
+	_, err := h.DB.Exec(stmt, id, user_id)
 	if err != nil {
 		log.Println(err)
 		http.Error(w, "Unable to delete note", http.StatusInternalServerError)

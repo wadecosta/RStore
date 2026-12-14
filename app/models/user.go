@@ -1,8 +1,8 @@
-package main
+package models
 
 import (
 	"time"
-	"net/http"
+	"database/sql"
 )
 
 type User struct {
@@ -25,7 +25,7 @@ type TemplateData struct {
 	Username string
 }
 
-func UserLookup(user_id string) (User, error) {
+func UserLookup(db *sql.DB, user_id string) (User, error) {
 	var user User
 
 	stmt := `SELECT
@@ -50,12 +50,4 @@ func UserLookup(user_id string) (User, error) {
 	}
 
 	return user, nil
-}
-
-func RequireLogin(w http.ResponseWriter, r *http.Request) bool {
-	if (!session_manager.Exists(r.Context(), "user_id")) {
-		http.Redirect(w, r, "/login", http.StatusSeeOther)
-		return false
-	}
-	return true
 }

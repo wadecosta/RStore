@@ -1,31 +1,19 @@
-package main
+package handlers
 
 import (
 	"io"
 	"os"
 	"log"
+	"net/http"
+	"strings"
 	"path"
 	"path/filepath"
-	"strings"
 	"database/sql"
-	"net/http"
 
 	"github.com/oklog/ulid/v2"
 )
 
-type Item struct {
-	ID		string
-	Name		string
-	SKU		string
-	Link		string
-	Image		sql.NullString
-	Is_Seasonal	bool
-	Is_Sold		bool
-	Dash_ID		int
-}
-
-
-func ItemAddHandler(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) ItemAddHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
 		return
@@ -128,7 +116,7 @@ func ItemAddHandler(w http.ResponseWriter, r *http.Request) {
 			(?, ?, ?, ?, ?, ?, ?, 0)
 	`
 
-	_, err = db.Exec(
+	_, err = h.DB.Exec(
 		stmt,
 		item_id,
 		name,
@@ -148,7 +136,7 @@ func ItemAddHandler(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/dashboard", http.StatusSeeOther)
 }
 
-func ItemEditHandler(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) ItemEditHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
 		return
@@ -181,7 +169,7 @@ func ItemEditHandler(w http.ResponseWriter, r *http.Request) {
 	// Image
 	var image_old sql.NullString
 
-	err := db.QueryRow(
+	err := h.DB.QueryRow(
 		"SELECT product_image FROM items WHERE item_id = ?",
 		id,
 	).Scan(&image_old)
@@ -275,7 +263,7 @@ func ItemEditHandler(w http.ResponseWriter, r *http.Request) {
 		WHERE item_id=?
 	`
 
-	_, err = db.Exec(
+	_, err = h.DB.Exec(
 		stmt,
 		name,
 		sku,

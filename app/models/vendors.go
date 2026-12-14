@@ -1,4 +1,4 @@
-package main
+package models
 
 type Vendor struct {
 	ID		string

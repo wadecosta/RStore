@@ -1,7 +1,14 @@
 package handlers
 
-import "database/sql"
+import (
+	"database/sql"
+	"html/template"
+
+	"github.com/alexedwards/scs/v2"
+)
 
 type Handler struct {
-	DB *sql.DB
+	DB		*sql.DB
+	Session_Manager	*scs.SessionManager
+	Templates	*template.Template
 }

@@ -9,14 +9,16 @@ import (
     "html/template"
     "os"
     "time"
-    "unicode"
     "strings"
     "errors"
     _ "embed"
 
-    // TODO add "rstore/handlers"
+    "rstore/database"
+    "rstore/handlers"
+    "rstore/models"
+    "rstore/middleware"
+    "rstore/utils"
 
-    "golang.org/x/crypto/bcrypt"
     "github.com/alexedwards/scs/v2"
     "github.com/go-sql-driver/mysql"
 
@@ -64,7 +66,7 @@ func main() {
 
 	defer db.Close()
 
-	if err := InitSchema(db); err != nil {
+	if err := database.InitSchema(db); err != nil {
 		log.Fatal("Schema init err:", err)
 	}
 
@@ -97,18 +99,24 @@ func main() {
 	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 	mux.Handle("GET /uploads/", http.StripPrefix("/uploads/", http.FileServer(http.Dir("uploads"))))
 
-	mux.HandleFunc("GET /", HomeHandler)
+	h := &handlers.Handler{
+		DB: db,
+		Session_Manager: session_manager,
+		Templates: tpl,
+	}
+
+	mux.HandleFunc("GET /", h.HomeHandler)
 	
 	/* Login */
-	mux.HandleFunc("GET /login", LoginHandler)
-	mux.HandleFunc("POST /login", LoginSubmitHandler)
+	mux.HandleFunc("GET /login", h.LoginHandler)
+	mux.HandleFunc("POST /login", h.LoginSubmitHandler)
 
 	/* Logout */
-	mux.HandleFunc("POST /logout", LogoutHandler)
+	mux.HandleFunc("POST /logout", h.LogoutHandler)
 
 	/* Register */
-	mux.HandleFunc("GET /register", RegisterHandler)
-	mux.HandleFunc("POST /register", RegisterSubmitHandler)
+	mux.HandleFunc("GET /register", h.RegisterHandler)
+	mux.HandleFunc("POST /register", h.RegisterSubmitHandler)
 
 	/* Profile Page */
 	mux.HandleFunc("GET /profile", ProfileHandler)
@@ -117,22 +125,22 @@ func main() {
 	mux.HandleFunc("GET /dashboard", DashboardHandler)
 
 	/* Tools Page */
-	mux.HandleFunc("GET /tools", HandlerTools)
+	mux.HandleFunc("GET /tools", h.ToolsHandler)
 
 	/* User */
 	mux.HandleFunc("POST /account-edit", UserEditHandler)
 
 	/* CSV */
-	mux.HandleFunc("POST /csv-export", CSVExportHandler)
-	mux.HandleFunc("POST /csv-import", CSVImportHandler)
+	mux.HandleFunc("POST /csv-export", h.CSVExportHandler)
+	mux.HandleFunc("POST /csv-import", h.CSVImportHandler)
 
 	/* Item */
-	mux.HandleFunc("POST /item-add", ItemAddHandler)
-	mux.HandleFunc("POST /item-edit", ItemEditHandler)
+	mux.HandleFunc("POST /item-add", h.ItemAddHandler)
+	mux.HandleFunc("POST /item-edit", h.ItemEditHandler)
 
 	/* Item Recommendations */
-	mux.HandleFunc("POST /recommendation-add", RecommendationAddHandler)
-	mux.HandleFunc("POST /recommendation-edit", RecommendationEditHandler)
+	mux.HandleFunc("POST /recommendation-add", h.RecommendationAddHandler)
+	mux.HandleFunc("POST /recommendation-edit", h.RecommendationEditHandler)
 
 	/* Vendor */
 	mux.HandleFunc("POST /vendor-add", AddVendorHandler)
@@ -145,13 +153,13 @@ func main() {
 	mux.HandleFunc("POST /shipper-delete", DeleteShipperHandler)
 
 	/* Notes */
-	mux.HandleFunc("POST /note-add", NoteAddHandler)
-	mux.HandleFunc("POST /note-edit", NoteEditHandler)
-	mux.HandleFunc("POST /note-delete", NoteDeleteHandler)
+	mux.HandleFunc("POST /note-add", h.NoteAddHandler)
+	mux.HandleFunc("POST /note-edit", h.NoteEditHandler)
+	mux.HandleFunc("POST /note-delete", h.NoteDeleteHandler)
 
 	/* Combine PDFs */
-	mux.HandleFunc("GET /merge-pdf", MergePDFHandler)
-	mux.HandleFunc("POST /merge-pdf", MergePDFSubmitHandler)
+	mux.HandleFunc("GET /merge-pdf", h.MergePDFHandler)
+	mux.HandleFunc("POST /merge-pdf", handlers.MergePDFSubmitHandler)
 
 	log.Println("Server listening on :8080")
 
@@ -161,41 +169,14 @@ func main() {
 	}
 }
 
-func HomeHandler(w http.ResponseWriter, r *http.Request) {
-	/* If the path isn't exactly "/", return a 404 instead of the home page */
-	if (r.URL.Path != "/") {
-		http.NotFound(w,r)
-		return
-	}
-
-	if session_manager.Exists(r.Context(), "user_id") {
-		http.Redirect(w, r, "/dashboard", http.StatusSeeOther)
-		return
-	}
-
-	http.Redirect(w, r, "/login", http.StatusSeeOther)
-}
-
-func LoginHandler(w http.ResponseWriter, r *http.Request) {
-	if session_manager.Exists(r.Context(), "user_id") {
-		http.Redirect(w, r, "/profile", http.StatusSeeOther)
-		return
-        }
-
-	err := tpl.ExecuteTemplate(w, "login.html", nil)
-	if err != nil {
-		log.Print(err)
-	}
-}
-
 func DashboardHandler(w http.ResponseWriter, r *http.Request) {
-	if (!RequireLogin(w, r)) {
+	if (!middleware.RequireLogin(w, r, session_manager)) {
 		return
 	}
 
 	user_id := session_manager.GetString(r.Context(), "user_id")
 
-	user, err := UserLookup(user_id)
+	user, err := models.UserLookup(db, user_id)
 	if err != nil {
 		log.Println(err)
 		http.Error(w, "User not found", http.StatusNotFound)
@@ -204,11 +185,11 @@ func DashboardHandler(w http.ResponseWriter, r *http.Request) {
 
 	user.IsLoggedIn = session_manager.Exists(r.Context(), "user_id")
 
-	var dash Dash
+	var dash models.Dash
 
 	dash.User = user
 	
-	dash.Vendors = []Vendor{}
+	dash.Vendors = []models.Vendor{}
 	func() {
 		stmt := `SELECT vendor_id, name, phone_number, email, auto_debit FROM vendors WHERE to_delete=0`
 		rows, err := db.Query(stmt)
@@ -221,7 +202,7 @@ func DashboardHandler(w http.ResponseWriter, r *http.Request) {
 		idx := 0
 
 		for rows.Next() {
-			var v Vendor
+			var v models.Vendor
 			if err := rows.Scan(&v.ID, &v.Name, &v.Phone_Number, &v.Email, &v.Auto_Debit); err != nil {
 				log.Print("Error scanning vendor:", err)
 				continue
@@ -232,7 +213,7 @@ func DashboardHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}()
 
-	dash.Shippers = []Shipper{}
+	dash.Shippers = []models.Shipper{}
 	func() {
 		stmt := `SELECT shipper_id, name, phone_number, email FROM shippers WHERE to_delete=0`
 		rows, err := db.Query(stmt)
@@ -245,7 +226,7 @@ func DashboardHandler(w http.ResponseWriter, r *http.Request) {
 		idx := 0
 
 		for rows.Next() {
-			var s Shipper
+			var s models.Shipper
 			if err := rows.Scan(&s.ID, &s.Name, &s.Phone_Number, &s.Email); err != nil {
 				log.Println("Error scanning shipper:", err)
 				continue
@@ -256,7 +237,7 @@ func DashboardHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}()
 
-	dash.Items = []Item{}
+	dash.Items = []models.Item{}
 	func() {
 		stmt := `SELECT item_id, name, sku, product_link, product_image, is_seasonal, is_sold FROM items WHERE to_delete=0`
 		rows, err := db.Query(stmt)
@@ -268,7 +249,7 @@ func DashboardHandler(w http.ResponseWriter, r *http.Request) {
 		idx := 1
 
 		for rows.Next() {
-			var temp Item
+			var temp models.Item
 			if err := rows.Scan(&temp.ID, &temp.Name, &temp.SKU, &temp.Link, &temp.Image, &temp.Is_Seasonal, &temp.Is_Sold); err != nil {
 				log.Println("Error scanning item:", err)
 				continue
@@ -279,7 +260,7 @@ func DashboardHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}()
 
-	dash.ItemRecommendations = []ItemRecommendation{}
+	dash.ItemRecommendations = []models.ItemRecommendation{}
 	func() {
 		stmt := `SELECT items_recommendations.id, users.username, items_recommendations.item, items_recommendations.link
 			FROM items_recommendations
@@ -295,7 +276,7 @@ func DashboardHandler(w http.ResponseWriter, r *http.Request) {
 		idx := 1
 
 		for rows.Next() {
-			var r ItemRecommendation
+			var r models.ItemRecommendation
 			if err := rows.Scan(&r.ID, &r.Asked_By, &r.Item, &r.Link); err != nil {
 				log.Println("Error scanning items recommendations:", err)
 				continue
@@ -319,329 +300,14 @@ func DashboardHandler(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func LoginSubmitHandler(w http.ResponseWriter, r *http.Request) {
-	if err := r.ParseForm(); err != nil {
-		log.Println("error parsing login form:", err)
-		tpl.ExecuteTemplate(w, "login.html", LoginPageData{
-			Error: "Invalid username or password",
-		})
-		return
-	}
-
-	username := strings.TrimSpace(r.FormValue("username"))
-	password := r.FormValue("password")
-
-	var (
-		id           string
-		passwordHash string
-		isActive     bool
-	)
-
-	const query = `SELECT
-				user_id,
-				password_hash,
-				is_active
-			FROM users
-			WHERE username = ?
-			LIMIT 1
-		`
-
-	err := db.QueryRow(query, username).Scan(
-		&id,
-		&passwordHash,
-		&isActive,
-	)
-
-	if errors.Is(err, sql.ErrNoRows) {
-		tpl.ExecuteTemplate(w, "login.html", LoginPageData{
-			Error: "Invalid username or password",
-		})
-		return
-	}
-
-	if err != nil {
-		log.Println("Database error during login:", err)
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError,)
-		return
-	}
-
-	if !isActive {
-		tpl.ExecuteTemplate(w, "login.html", LoginPageData{
-			Error: "Invalid username or password",
-		})
-		return
-	}
-
-	err = bcrypt.CompareHashAndPassword([]byte(passwordHash), []byte(password))
-
-	if err != nil {
-		tpl.ExecuteTemplate(w, "login.html", LoginPageData{
-			Error: "Invalid username or password",
-		})
-		return
-	}
-
-	_, err = db.Exec(
-		"UPDATE users SET last_login_at = CURRENT_TIMESTAMP WHERE user_id = ?",
-		id,
-	)
-
-	if err != nil {
-		log.Printf("Unable to update last_login_at: %v", err)
-	}
-
-	if err := session_manager.RenewToken(r.Context()); err != nil {
-		log.Println("Session token renewal failed:", err)
-
-		tpl.ExecuteTemplate(w, "login.html", LoginPageData{
-			Error: "There was a problem logging you in",
-		})
-		return
-	}
-
-	session_manager.Put(r.Context(), "user_id",id)
-	log.Println("Successful login for user ID:", id)
-	http.Redirect(w, r, "/", http.StatusSeeOther)
-}
-
-func LogoutHandler(w http.ResponseWriter, r *http.Request) {
-	err := session_manager.Destroy(r.Context())
-	if (err != nil) {
-		log.Println("Session destruction error:", err)
-	}
-	http.Redirect(w, r, "/login", http.StatusSeeOther)
-}
-
-func RegisterHandler(w http.ResponseWriter, r *http.Request) {
-	if session_manager.Exists(r.Context(), "user_id") {
-		http.Redirect(w, r, "/profile", http.StatusSeeOther)
-		return
-	}
-
-	err := tpl.ExecuteTemplate(w, "register.html", nil)
-	if err != nil {
-		log.Print(err)
-	}
-}
-
-func RegisterSubmitHandler(w http.ResponseWriter, r *http.Request) {
-	if err := r.ParseForm(); err != nil {
-		log.Println("Error parsing registration form:", err)
-		tpl.ExecuteTemplate(
-			w,
-			"register.html",
-			"There was a problem registering this account",
-		)
-		return
-	}
-
-	/* Get and normalize form values */
-	username := strings.TrimSpace(r.FormValue("username"))
-	email := strings.ToLower(strings.TrimSpace(r.FormValue("email")))
-	password := r.FormValue("password")
-
-	/* Validate username */
-	if err := ValidateUsername(username); err != nil {
-		tpl.ExecuteTemplate(w, "register.html", err.Error())
-		return
-	}
-
-	/* Validate email */
-	if err := ValidateEmail(email); err != nil {
-		tpl.ExecuteTemplate(w, "register.html", err.Error())
-		return
-	}
-
-	/* Check whether username already exists */
-	var exists bool
-
-	err := db.QueryRow(
-		"SELECT EXISTS(SELECT 1 FROM users WHERE username = ?)",
-		username,
-	).Scan(&exists)
-
-	if err != nil {
-		log.Println("Error checking username:", err)
-		tpl.ExecuteTemplate(
-			w,
-			"register.html",
-			"There was a problem registering this account",
-		)
-		return
-	}
-
-	if exists {
-		tpl.ExecuteTemplate(
-			w,
-			"register.html",
-			"Username is already taken",
-		)
-		return
-	}
-
-	/* Check whether email already exists */
-	err = db.QueryRow(
-		"SELECT EXISTS(SELECT 1 FROM users WHERE email = ?)",
-		email,
-	).Scan(&exists)
-
-	if err != nil {
-		log.Println("Error checking email:", err)
-		tpl.ExecuteTemplate(
-			w,
-			"register.html",
-			"There was a problem registering this account",
-		)
-		return
-	}
-
-	if exists {
-		tpl.ExecuteTemplate(
-			w,
-			"register.html",
-			"Email is already registered",
-		)
-		return
-	}
-
-	/* Create password hash */
-	passwordHash, err := bcrypt.GenerateFromPassword(
-		[]byte(password),
-		bcrypt.DefaultCost,
-	)
-
-	if err != nil {
-		log.Println("bcrypt error:", err)
-		tpl.ExecuteTemplate(
-			w,
-			"register.html",
-			"There was a problem registering this account",
-		)
-		return
-	}
-
-	/* Generate public ULID */
-	publicUserID := ulid.Make().String()
-
-	/*
-		Insert new user.
-
-		id is generated automatically by MariaDB.
-		user_id is the public ULID.
-	*/
-	const stmt = `
-		INSERT INTO users (
-			user_id,
-			username,
-			password_hash,
-			email,
-			is_admin
-		)
-		VALUES (?, ?, ?, ?, FALSE)
-	`
-
-	result, err := db.Exec(
-		stmt,
-		publicUserID,
-		username,
-		passwordHash,
-		email,
-	)
-
-	if err != nil {
-		var mysqlErr *mysql.MySQLError
-
-		if errors.As(err, &mysqlErr) && mysqlErr.Number == 1062 {
-			switch {
-			case strings.Contains(mysqlErr.Message, "uq_users_username"):
-				tpl.ExecuteTemplate(
-					w,
-					"register.html",
-					"Username is already taken",
-				)
-				return
-
-			case strings.Contains(mysqlErr.Message, "uq_users_email"):
-				tpl.ExecuteTemplate(
-					w,
-					"register.html",
-					"Email is already registered",
-				)
-				return
-
-			case strings.Contains(mysqlErr.Message, "uq_users_user_id"):
-				/*
-					Extremely unlikely with ULIDs, but retrying would
-					be another reasonable strategy here.
-				*/
-				log.Println("ULID collision:", err)
-
-				tpl.ExecuteTemplate(
-					w,
-					"register.html",
-					"There was a problem registering this account. Please try again.",
-				)
-				return
-			}
-		}
-
-		log.Println("Error inserting new user:", err)
-
-		tpl.ExecuteTemplate(
-			w,
-			"register.html",
-			"There was a problem registering this account",
-		)
-		return
-	}
-
-	/* Get internal database ID */
-	internal_user_ID, err := result.LastInsertId()
-	if err != nil {
-		log.Println("Error getting new user ID:", err)
-		tpl.ExecuteTemplate(
-			w,
-			"register.html",
-			"There was a problem registering this account",
-		)
-		return
-	}
-
-	/* Create authenticated session */
-	if err := session_manager.RenewToken(r.Context()); err != nil {
-		log.Println("Session token renewal failed:", err)
-		tpl.ExecuteTemplate(
-			w,
-			"register.html",
-			"There was a problem creating your session",
-		)
-		return
-	}
-
-	var user_id string
-	err = db.QueryRow("SELECT user_id FROM users WHERE id = ?", internal_user_ID).Scan(&user_id)
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	session_manager.Put(
-		r.Context(),
-		"user_id",
-		user_id,
-	)
-
-	http.Redirect(w, r, "/", http.StatusSeeOther)
-}
-
-
 func ProfileHandler(w http.ResponseWriter, r *http.Request) {
-	if (!RequireLogin(w, r)) {
+	if (!middleware.RequireLogin(w, r, session_manager)) {
 		return
 	}
 
 	user_id := session_manager.GetString(r.Context(), "user_id")
 
-	user, err := UserLookup(user_id)
+	user, err := models.UserLookup(db, user_id)
 	if err != nil {
 		log.Println(err)
 		http.Error(w, "User not found", http.StatusNotFound)
@@ -650,11 +316,11 @@ func ProfileHandler(w http.ResponseWriter, r *http.Request) {
 
 	user.IsLoggedIn = session_manager.Exists(r.Context(), "user_id")
 
-	var profile Profile
+	var profile models.Profile
 
 	profile.User = user
 
-	profile.Notes = []Note{}
+	profile.Notes = []models.Note{}
 	func() {
 		stmt := `SELECT id, note, time_updated FROM notes WHERE (user_id=? AND to_delete=0)`
 		rows, err := db.Query(stmt, user_id)
@@ -667,7 +333,7 @@ func ProfileHandler(w http.ResponseWriter, r *http.Request) {
 		idx := 0
 
 		for rows.Next() {
-			var n Note
+			var n models.Note
 			if err := rows.Scan(&n.ID, &n.Message, &n.Time_Updated); err != nil {
 				log.Println("Error scanning note:", err)
 				continue
@@ -685,44 +351,6 @@ func ProfileHandler(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func ValidateUsername(username string) error {
-	username = strings.TrimSpace(username)
-
-	if username == "" {
-		return errors.New("missing username field")
-	}
-
-	if len(username) < 4 || len(username) > 50 {
-		return errors.New("username must be between 4 and 50 characters")
-	}
-
-	if !AllLower(username) {
-		return errors.New("please only use lowercase for username")
-	}
-
-	for _, char := range username {
-		if !unicode.IsLetter(char) && !unicode.IsNumber(char) {
-			return errors.New("username may only contain letters and numbers")
-		}
-	}
-
-	return nil
-}
-
-func ValidateEmail(email string) error {
-	email = strings.TrimSpace(email)
-
-	if email == "" {
-		return errors.New("missing email field")
-	}
-
-	if !AllLower(email) {
-		return errors.New("please only use lowercase for email")
-	}
-
-	return nil
-}
-
 func UserEditHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
@@ -734,13 +362,13 @@ func UserEditHandler(w http.ResponseWriter, r *http.Request) {
 	email := strings.ToLower(strings.TrimSpace(r.FormValue("email")))
 
 	/* Validate username */
-	if err := ValidateUsername(username); err != nil {
+	if err := utils.ValidateUsername(username); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
 	/* Validate email */
-	if err := ValidateEmail(email); err != nil {
+	if err := utils.ValidateEmail(email); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}

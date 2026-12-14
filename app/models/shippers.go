@@ -1,4 +1,4 @@
-package main
+package models
 
 type Shipper struct {
         ID              string

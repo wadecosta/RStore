@@ -1,4 +1,4 @@
-package main
+package handlers
 
 import (
 	"bytes"
@@ -8,13 +8,12 @@ import (
 	"net/http"
 	"strings"
 
+	"rstore/models"
+	"rstore/middleware"
+
 	"github.com/pdfcpu/pdfcpu/pkg/api"
 	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu/model"
 )
-
-type MergePDF struct {
-	User User
-}
 
 func MergePDFSubmitHandler(w http.ResponseWriter, r *http.Request) {
 
@@ -160,27 +159,27 @@ func MergePDFSubmitHandler(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write(merged.Bytes())
 }
 
-func MergePDFHandler(w http.ResponseWriter, r *http.Request) {
-	if (!RequireLogin(w, r)) {
+func (h *Handler) MergePDFHandler(w http.ResponseWriter, r *http.Request) {
+	if (!middleware.RequireLogin(w, r, h.Session_Manager)) {
 		return
 	}
 
-	user_id := session_manager.GetString(r.Context(), "user_id")
+	user_id := h.Session_Manager.GetString(r.Context(), "user_id")
 
-	user, err := UserLookup(user_id)
+	user, err := models.UserLookup(h.DB, user_id)
 	if err != nil {
 		log.Println(err)
 		http.Error(w, "User not found", http.StatusNotFound)
 		return
 	}
 
-	user.IsLoggedIn = session_manager.Exists(r.Context(), "user_id")
+	user.IsLoggedIn = h.Session_Manager.Exists(r.Context(), "user_id")
 
-        var mergePDF MergePDF
+        var merge_pdf models.Merge_PDF
 
-        mergePDF.User = user
+        merge_pdf.User = user
 	
-	tpl.ExecuteTemplate(w, "mergepdf.html", mergePDF)
+	h.Templates.ExecuteTemplate(w, "mergepdf.html", merge_pdf)
 	if err != nil {
                 log.Println(err)
                 http.Error(w, "Template error", http.StatusInternalServerError)
