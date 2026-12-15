@@ -111,9 +111,9 @@ func (h *Handler) ItemAddHandler(w http.ResponseWriter, r *http.Request) {
 	// Insert item into database
 	stmt := `
 		INSERT INTO items
-			(item_id, name, sku, product_link, product_image, is_seasonal, is_sold, to_delete)
+			(item_id, name, sku, product_link, product_image, is_seasonal, is_sold, delated_at)
 		VALUES
-			(?, ?, ?, ?, ?, ?, ?, 0)
+			(?, ?, ?, ?, ?, ?, ?, NULL)
 	`
 
 	_, err = h.DB.Exec(

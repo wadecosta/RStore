@@ -12,12 +12,45 @@
 					<div class="card bg-dark text-white h-100 shadow">
 						<div class="card-header d-flex justify-content-between align-items-center">
 							<h5 class="mb-0">Vendor</h5>
-							<button
-								class="btn btn-outline-success btn-sm"
-								data-bs-toggle="modal"
-								data-bs-target="#addVendorModal">
-								<i class="bi bi-plus-circle-fill"></i>
-							</button>
+							<div class="d-flex justify-content-between align-items-center gap-2">
+								<div class="dropdown">
+									<button
+										class="btn btn-outline-info btn-sm"
+										type="button"
+										data-bs-toggle="dropdown"
+										aria-expanded="false">
+										<i class="bi bi-filetype-csv"></i>
+									</button>
+									<ul class="dropdown-menu dropdown-menu-end">
+										<li>
+											<button
+												type="button"
+												class="dropdown-item"
+												data-bs-toggle="modal"
+												data-bs-target="#CSVExportModal"
+												data-table-name="vendors">
+												Export CSV
+											</button>
+										</li>
+										<li>
+											<button
+												type="button"
+												class="dropdown-item"
+												data-bs-toggle="modal"
+												data-bs-target="#CSVImportModal"
+												data-table-name="vendors">
+												Import CSV
+											</button>
+										</li>
+									</ul>
+								</div>
+								<button
+									class="btn btn-outline-success btn-sm"
+									data-bs-toggle="modal"
+									data-bs-target="#addVendorModal">
+									<i class="bi bi-plus-circle-fill"></i>
+								</button>
+							</div>
 						</div>
 						<div class="card-body">
 							{{ if not .Vendors }}
@@ -108,12 +141,45 @@
 							<h5 class="mb-0">
 								Shipper
 							</h5>
-							<button
-								class="btn btn-outline-success btn-sm"
-								data-bs-toggle="modal"
-								data-bs-target="#addShipperModal">
-								<i class="bi bi-plus-circle-fill"></i>
-							</button>
+							<div class="d-flex justify-content-between align-items-center gap-2">
+								<div class="dropdown">
+									<button
+										class="btn btn-outline-info btn-sm"
+										type="button"
+										data-bs-toggle="dropdown"
+										aria-expanded="false">
+										<i class="bi bi-filetype-csv"></i>
+									</button>
+									<ul class="dropdown-menu dropdown-menu-end">
+										<li>
+											<button
+												type="button"
+												class="dropdown-item"
+												data-bs-toggle="modal"
+												data-bs-target="#CSVExportModal"
+												data-table-name="shippers">
+												Export CSV
+											</button>
+										</li>
+										<li>
+											<button
+												type="button"
+												class="dropdown-item"
+												data-bs-toggle="modal"
+												data-bs-target="#CSVImportModal"
+												data-table-name="shippers">
+												Import CSV
+											</button>
+										</li>
+									</ul>
+								</div>
+								<button
+									class="btn btn-outline-success btn-sm"
+									data-bs-toggle="modal"
+									data-bs-target="#addShipperModal">
+									<i class="bi bi-plus-circle-fill"></i>
+								</button>
+							</div>
 						</div>
 						<div class="card-body">
 							{{ if not .Shippers }}
@@ -194,12 +260,45 @@
 							<h5 class="mb-0">
 								Item Recommendations
 							</h5>
-							<button 
-								class="btn btn-outline-success btn-sm"
-								data-bs-toggle="modal"
-								data-bs-target="#addRecommendationModal">
-								<i class="bi bi-plus-circle-fill"></i>
-							</button>
+							<div class="d-flex justify-content-between align-items-center gap-2">
+								<div class="dropdown">
+									<button
+										class="btn btn-outline-info btn-sm"
+										type="button"
+										data-bs-toggle="dropdown"
+										aria-expanded="false">
+										<i class="bi bi-filetype-csv"></i>
+									</button>
+									<ul class="dropdown-menu dropdown-menu-end">
+										<li>
+											<button
+												type="button"
+												class="dropdown-item"
+												data-bs-toggle="modal"
+												data-bs-target="#CSVExportModal"
+												data-table-name="items_recommendations">
+												Export CSV
+											</button>
+										</li>
+										<li>
+											<button
+												type="button"
+												class="dropdown-item"
+												data-bs-toggle="modal"
+												data-bs-target="#CSVImportModal"
+												data-table-name="items_recommendations">
+												Import CSV
+											</button>
+										</li>
+									</ul>
+								</div>
+								<button 
+									class="btn btn-outline-success btn-sm"
+									data-bs-toggle="modal"
+									data-bs-target="#addRecommendationModal">
+									<i class="bi bi-plus-circle-fill"></i>
+								</button>
+							</div>
 						</div>
 						{{ if not .ItemRecommendations }}
 						<div class="card-body text-center">
@@ -330,7 +429,7 @@
 													data-id="{{ .ID }}"
 													data-name="{{ .Name }}"
 													data-sku="{{ .SKU }}"
-													data-link="{{ .Link }}"
+													data-link="{{ if .Link.Valid }}{{ .Link.String }}{{ end }}"
 													data-image="{{ if .Image.Valid }}{{ .Image.String }}{{ end }}"
 													data-seasonal="{{ .Is_Seasonal }}"
 													data-sold="{{ .Is_Sold }}">

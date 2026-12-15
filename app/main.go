@@ -239,7 +239,7 @@ func DashboardHandler(w http.ResponseWriter, r *http.Request) {
 
 	dash.Items = []models.Item{}
 	func() {
-		stmt := `SELECT item_id, name, sku, product_link, product_image, is_seasonal, is_sold FROM items WHERE to_delete=0`
+		stmt := `SELECT item_id, name, sku, product_link, product_image, is_seasonal, is_sold FROM items WHERE removed_at is NULL`
 		rows, err := db.Query(stmt)
 		if err != nil {
 			log.Println("Error loading items:", err)

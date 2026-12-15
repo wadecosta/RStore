@@ -13,6 +13,8 @@ import (
 
 	"rstore/models"
 	"rstore/middleware"
+
+	"github.com/oklog/ulid/v2"
 )
 
 func (h *Handler) CSVExportHandler(w http.ResponseWriter, r *http.Request) {
@@ -138,41 +140,54 @@ func (h *Handler) CSVImportHandler(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/dashboard", http.StatusSeeOther)
 }
 
+
 func CSVExport(w http.ResponseWriter, r *http.Request, db *sql.DB, table_name string, file_name string) error {
 	/* Validate table name */
-	var allowed_tables = map[string]bool {
-		"items":	true,
-		"vendors":	true,
+	allowed_tables := map[string]bool{
+		"items":                  true,
+		"items_recommendations":  true,
+		"shippers":               true,
+		"vendors":                true,
 	}
 
 	if !allowed_tables[table_name] {
-		return fmt.Errorf("Invalid table name")
+		return fmt.Errorf("invalid table name")
+	}
+
+	/* Validate filename */
+	file_name = filepath.Base(file_name)
+	file_name = strings.TrimSuffix(file_name, filepath.Ext(file_name))
+
+	if file_name == "." || file_name == "" {
+		return fmt.Errorf("invalid file name")
 	}
 
 	/* Query database */
-	rows, err := db.Query("SELECT * FROM " + table_name)
+	rows, err := db.Query("SELECT * FROM `" + table_name + "`")
 	if err != nil {
-		return fmt.Errorf("Query failed: %w", err)
+		return fmt.Errorf("query failed: %w", err)
 	}
 	defer rows.Close()
 
-	/* Get Column Names */
+	/* Get column names */
 	columns, err := rows.Columns()
 	if err != nil {
-		return fmt.Errorf("Could not retrieve columns: %w", err)
+		return fmt.Errorf("could not retrieve columns: %w", err)
 	}
 
 	/* Set HTTP headers for browser download */
-	w.Header().Set("Content-Type", "text/csv")
-	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s.csv"`, file_name))
+	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
+	w.Header().Set("Content-Disposition", fmt.Sprintf(
+		`attachment; filename="%s.csv"`,
+		file_name,
+	))
 
-	/* Create CSV writer using HTTP response */
+	/* Create CSV writer */
 	writer := csv.NewWriter(w)
-	defer writer.Flush()
 
 	/* Write CSV headers */
 	if err := writer.Write(columns); err != nil {
-		return fmt.Errorf("Could not write CSV headers: %w", err)
+		return fmt.Errorf("could not write CSV headers: %w", err)
 	}
 
 	/* Prepare values for each database row */
@@ -183,10 +198,10 @@ func CSVExport(w http.ResponseWriter, r *http.Request, db *sql.DB, table_name st
 		scan_args[i] = &values[i]
 	}
 
-	/* Write database rows into CSV */
+	/* Write database rows */
 	for rows.Next() {
 		if err := rows.Scan(scan_args...); err != nil {
-			return fmt.Errorf("Could not scan database row: %w", err)
+			return fmt.Errorf("could not scan database row: %w", err)
 		}
 
 		record := make([]string, len(columns))
@@ -200,22 +215,24 @@ func CSVExport(w http.ResponseWriter, r *http.Request, db *sql.DB, table_name st
 		}
 
 		if err := writer.Write(record); err != nil {
-			return fmt.Errorf("Could not write CSV row: %w", err)
+			return fmt.Errorf("could not write CSV row: %w", err)
 		}
 	}
 
 	if err := rows.Err(); err != nil {
-		return fmt.Errorf("Database iteration failed: %w", err)
+		return fmt.Errorf("database iteration failed: %w", err)
 	}
 
+	/* Flush CSV writer */
 	writer.Flush()
-	
+
 	if err := writer.Error(); err != nil {
 		return fmt.Errorf("CSV write failed: %w", err)
 	}
 
 	return nil
 }
+
 
 func CSVImport(w http.ResponseWriter, r *http.Request, db *sql.DB, table_name string) (int, error) {
 	/* Validate table name */
@@ -243,17 +260,44 @@ func CSVImport(w http.ResponseWriter, r *http.Request, db *sql.DB, table_name st
 	/* Create CSV reader */
 	reader := csv.NewReader(file)
 
-	/* Get database column names */
-	rows, err := db.Query("SELECT * FROM " + table_name + " LIMIT 0")
+	/* Retrieve database column metadata */
+	rows, err := db.Query(`
+		SELECT COLUMN_NAME, IS_NULLABLE
+		FROM INFORMATION_SCHEMA.COLUMNS
+		WHERE TABLE_SCHEMA = DATABASE()
+		AND TABLE_NAME = ?
+		ORDER BY ORDINAL_POSITION
+	`, table_name)
+
 	if err != nil {
 		return 0, fmt.Errorf("could not retrieve database columns: %w", err)
 	}
 
-	columns, err := rows.Columns()
+	var columns []string
+	var nullable_columns []bool
+
+	for rows.Next() {
+		var column string
+		var nullable string
+
+		if err := rows.Scan(&column, &nullable); err != nil {
+			rows.Close()
+			return 0, fmt.Errorf("could not scan column metadata: %w", err)
+		}
+
+		columns = append(columns, column)
+		nullable_columns = append(nullable_columns, nullable == "YES")
+	}
+
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return 0, fmt.Errorf("could not retrieve column metadata: %w", err)
+	}
+
 	rows.Close()
 
-	if err != nil {
-		return 0, fmt.Errorf("could not retrieve column names: %w", err)
+	if len(columns) == 0 {
+		return 0, fmt.Errorf("no database columns found")
 	}
 
 	/* Read CSV headers */
@@ -262,28 +306,36 @@ func CSVImport(w http.ResponseWriter, r *http.Request, db *sql.DB, table_name st
 		return 0, fmt.Errorf("could not read CSV headers: %w", err)
 	}
 
-	/* Exclude ID column */
-	var import_columns []string
-	var csv_indexes []int
-
-	for i, column := range columns {
-		if strings.EqualFold(column, "id") {
-			continue
-		}
-
-		import_columns = append(import_columns, column)
-		csv_indexes = append(csv_indexes, i)
-	}
-
 	/* Validate CSV headers */
 	if len(csv_headers) != len(columns) {
 		return 0, fmt.Errorf("CSV column count does not match database table")
 	}
 
 	for i, column := range columns {
-		if csv_headers[i] != column {
+		if !strings.EqualFold(csv_headers[i], column) {
 			return 0, fmt.Errorf("CSV column mismatch: expected %s, got %s", column, csv_headers[i])
 		}
+	}
+
+	/* Prepare import columns and CSV indexes */
+	var import_columns []string
+	var csv_indexes []int
+
+	for i, column := range columns {
+		/* Exclude auto-increment ID */
+		if strings.EqualFold(column, "id") {
+			continue
+		}
+
+		/* Include item_id for generated ULIDs */
+		import_columns = append(import_columns, column)
+
+		if table_name == "items" && strings.EqualFold(column, "item_id") {
+			csv_indexes = append(csv_indexes, -1)
+			continue
+		}
+
+		csv_indexes = append(csv_indexes, i)
 	}
 
 	/* Prepare SQL INSERT statement */
@@ -328,14 +380,27 @@ func CSVImport(w http.ResponseWriter, r *http.Request, db *sql.DB, table_name st
 		}
 
 		if err != nil {
-			return 0, fmt.Errorf("could not read CSV record: %w", err)
+			return 0, fmt.Errorf("could not read CSV record %d: %w", count+1, err)
 		}
 
-		/* Exclude ID value */
-		values := make([]any, len(csv_indexes))
+		/* Prepare values */
+		values := make([]any, len(import_columns))
 
 		for i, index := range csv_indexes {
-			values[i] = record[index]
+			/* Generate new ULID for items */
+			if index == -1 {
+				values[i] = ulid.Make().String()
+				continue
+			}
+
+			value := record[index]
+
+			/* Convert empty nullable values to SQL NULL */
+			if value == "" && nullable_columns[index] {
+				values[i] = nil
+			} else {
+				values[i] = value
+			}
 		}
 
 		/* Insert record into database */

@@ -105,7 +105,7 @@ func InitSchema(db *sql.DB) error {
 				product_image VARCHAR(255),
 				is_seasonal TINYINT(1) NOT NULL,
 				is_sold TINYINT(1) NOT NULL,
-				to_delete TINYINT(1) NOT NULL DEFAULT 0
+				removed_at DATETIME DEFAULT NULL
 			);`
 
 	documents_schema := `CREATE TABLE IF NOT EXISTS documents (

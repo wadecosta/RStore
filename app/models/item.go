@@ -8,7 +8,7 @@ type Item struct {
 	ID		string
 	Name		string
 	SKU		string
-	Link		string
+	Link		sql.NullString
 	Image		sql.NullString
 	Is_Seasonal	bool
 	Is_Sold		bool
