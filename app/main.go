@@ -129,6 +129,10 @@ func main() {
 
 	/* User */
 	mux.HandleFunc("POST /account-edit", UserEditHandler)
+	
+	/* User Password Change */
+	mux.HandleFunc("GET /account-edit-password", h.UserPasswordChangeHandler)
+	mux.HandleFunc("POST /account-edit-password", h.UserPasswordChangeSubmitHandler)
 
 	/* CSV */
 	mux.HandleFunc("POST /csv-export", h.CSVExportHandler)
