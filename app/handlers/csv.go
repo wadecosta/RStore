@@ -17,6 +17,17 @@ import (
 	"github.com/oklog/ulid/v2"
 )
 
+func checkTable(name string) bool {
+	allowed_tables := map[string]bool{
+		"items":                 true,
+		"items_recommendations": true,
+		"shippers":              true,
+		"vendors":               true,
+	}
+	return allowed_tables[name]
+}
+
+
 func (h *Handler) CSVExportHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
@@ -143,14 +154,7 @@ func (h *Handler) CSVImportHandler(w http.ResponseWriter, r *http.Request) {
 
 func CSVExport(w http.ResponseWriter, r *http.Request, db *sql.DB, table_name string, file_name string) error {
 	/* Validate table name */
-	allowed_tables := map[string]bool{
-		"items":                  true,
-		"items_recommendations":  true,
-		"shippers":               true,
-		"vendors":                true,
-	}
-
-	if !allowed_tables[table_name] {
+	if !checkTable(table_name) {
 		return fmt.Errorf("invalid table name")
 	}
 
@@ -236,12 +240,7 @@ func CSVExport(w http.ResponseWriter, r *http.Request, db *sql.DB, table_name st
 
 func CSVImport(w http.ResponseWriter, r *http.Request, db *sql.DB, table_name string) (int, error) {
 	/* Validate table name */
-	allowed_tables := map[string]bool{
-		"items":   true,
-		"vendors": true,
-	}
-
-	if !allowed_tables[table_name] {
+	if !checkTable(table_name) {
 		return 0, fmt.Errorf("invalid table name")
 	}
 
