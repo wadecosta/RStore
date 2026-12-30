@@ -7,6 +7,16 @@ import (
 
 func InitSchema(db *sql.DB) error {
 
+	system_flags_schema :=
+			`CREATE TABLE IF NOT EXISTS system_flags (
+				id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+				name VARCHAR(50) NOT NULL,
+				set_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+				PRIMARY KEY (id),
+				UNIQUE KEY uq_system_flag_name (name)
+			);`
+
 	users_schema := `CREATE TABLE IF NOT EXISTS users (
 				id INT UNSIGNED NOT NULL AUTO_INCREMENT,
 				user_id CHAR(26) NOT NULL,
@@ -133,7 +143,12 @@ func InitSchema(db *sql.DB) error {
 				ON DELETE CASCADE
 			) ENGINE=InnoDB;`
 
-        _, err := db.Exec(users_schema)
+	_, err := db.Exec(system_flags_schema)
+	if err != nil {
+		log.Fatal("System flag table err: ", err)
+	}
+
+        _, err = db.Exec(users_schema)
         if err != nil {
                 log.Fatal("Users table err: ", err)
         }

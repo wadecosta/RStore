@@ -12,6 +12,7 @@ import (
 
     "rstore/database"
     "rstore/handlers"
+    "rstore/middleware"
 
     "github.com/alexedwards/scs/v2"
 )
@@ -96,6 +97,21 @@ func main() {
 		Templates: tpl,
 	}
 
+	// Check to see if initialization is needed
+	has_initalize, err := middleware.FlagCheck(db, "initialize")
+	if err != nil {
+		log.Fatal("Error during initalization check: ", err)
+	}
+	if has_initalize == false {
+		err = middleware.Initialize()
+		if err != nil {
+			log.Fatal("Error: ", err)
+		}
+	} else {
+		log.Println("Initalization complete... skipping set-up.")
+	}
+
+	/* Home */
 	mux.HandleFunc("GET /", h.HomeHandler)
 	
 	/* Login */
